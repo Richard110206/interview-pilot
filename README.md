@@ -21,7 +21,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Based on AI-Meeting](https://img.shields.io/badge/based%20on-AI--Meeting-blueviolet)](https://github.com/lishuangqiang/AI-Meeting)
 
-[功能特性](#-功能特性) · [界面截图](#-界面截图) · [演示视频](#-演示视频) · [快速开始](#-快速开始复现指南) · [分支规范](#-分支与提交规范)
+[功能特性](#-功能特性) · [界面截图](#-界面截图) · [检索消融实验](#-检索消融实验) · [演示视频](#-演示视频) · [快速开始](#-快速开始复现指南) · [分支规范](#-分支与提交规范)
 
 </div>
 
@@ -66,25 +66,48 @@
 
 ## 📸 界面截图
 
-| 首页 | AI 对话 |
-|:---:|:---:|
-| ![首页](docs/screenshots/home.png) | ![AI 对话](docs/screenshots/chat.png) |
+截图来自 2026 年 12 月的本地开发版，部分功能仍待合入 `main`。
 
-| 题库（六岗位 · 语义检索） | 知识库（PDF 切块 · 向量检索） |
-|:---:|:---:|
-| ![题库](docs/screenshots/question-bank.png) | ![知识库](docs/screenshots/knowledge.png) |
+![映答首页与面试对话预览](docs/screenshots/home.png)
 
-| 面试室（执行轨迹侧栏） | GitHub 源码面试 |
+| 文字面试与追问 | 实时语音面试 |
 |:---:|:---:|
-| ![面试室](docs/screenshots/interview-room.png) | ![源码面试](docs/screenshots/github-interview.png) |
+| ![文字作答、评分反馈与追问轨迹](docs/screenshots/interview-room.png) | ![语音面试、实时字幕与麦克风控制](docs/screenshots/voice-interview.png) |
 
-| 逐题来源追溯 | 四维评分报告 |
+| GitHub 源码面试 | 逐题来源追溯 |
 |:---:|:---:|
-| ![逐题来源](docs/screenshots/question-sources.png) | ![评分报告](docs/screenshots/report.png) |
+| ![从公开的 Spring Petclinic 仓库导入代码并出题](docs/screenshots/github-interview.png) | ![展开引用题目、参考答案与评分要点](docs/screenshots/question-sources.png) |
 
-| 专项再练习工作台 | |
+| 四维评分报告 | 复习教练 |
 |:---:|:---:|
-| ![专项练习](docs/screenshots/practice.png) |  |
+| ![四维能力、逐题得分与下一步练习](docs/screenshots/report.png) | ![待巩固题目与教练给出的回答方向](docs/screenshots/practice.png) |
+
+| 面试题卡 | 知识资料 |
+|:---:|:---:|
+| ![统一入口中的岗位筛选、关键词搜索与面试题卡](docs/screenshots/question-bank.png) | ![系统知识库、个人知识库和资料检索](docs/screenshots/knowledge.png) |
+
+## 🧪 检索消融实验
+
+2026 年 11 月 3 日，在包含 **516 道题**的本地题库上，用 **88 条改述查询**对比六种检索配置。每条查询以来源题为目标题。Hit@K 衡量目标题进入前 K 项的比例，MRR 衡量目标题的平均倒数排名，同考点 Recall@8 衡量前 8 项对目标题及图谱中同考点题目的覆盖程度。RRF 为倒数排名融合，实验使用等权融合，常数为 60。
+
+| 检索配置 | Hit@1 | Hit@3 | Hit@5 | MRR | 同考点 Recall@8 |
+|---|---:|---:|---:|---:|---:|
+| 关键词检索 | 52.27% | 71.59% | 81.82% | 0.649 | 50.68% |
+| 向量检索（RAG） | **70.45%** | **90.91%** | 94.32% | **0.810** | 49.20% |
+| 知识图谱检索 | 30.68% | 43.18% | 53.41% | 0.397 | 40.21% |
+| 向量 + 图谱扩展 | **70.45%** | **90.91%** | 94.32% | **0.810** | **63.68%** |
+| 向量 + 图谱 RRF | 57.95% | 80.68% | 90.91% | 0.716 | 56.20% |
+| 关键词 + 向量 + 图谱 RRF | 60.23% | 84.09% | **95.45%** | 0.742 | 58.11% |
+
+向量 + 图谱扩展保留了向量检索的首位命中率和 MRR，同考点 Recall@8 从 49.20% 提高到 63.68%（**+14.48 个百分点**）。三路 RRF 的 Hit@5 最高（95.45%），首位命中率为 60.23%。本轮实验选择先做向量检索，再沿知识图谱补充同考点题目。该配置在本地独立检索接口上评测。
+
+![六种检索配置的 Hit@1、Hit@3、Hit@5 分组柱状图](docs/evaluation/ablation-hit.png)
+
+![六种检索配置的 MRR 与同考点 Recall@8，星纹标出向量加图谱扩展](docs/evaluation/ablation-mrr-recall.png)
+
+Neo4j Browser 实拍展示了题目和知识文档片段如何通过同一知识点关联。
+
+![Neo4j 知识图谱中的题目、知识点与文档片段节点](docs/evaluation/neo4j-graph.png)
 
 ## 🏗️ 技术架构
 
