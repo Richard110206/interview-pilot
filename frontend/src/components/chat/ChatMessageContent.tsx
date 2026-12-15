@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import MathMarkdown from "./MathMarkdown";
 
 type ChatMessageContentProps = {
   content: string;
@@ -15,16 +14,7 @@ export default function ChatMessageContent({
 }: ChatMessageContentProps) {
   return (
     <div className="leading-relaxed">
-      <div className="prose prose-sm dark:prose-invert max-w-none break-words">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={{
-            p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-          }}
-        >
-          {content}
-        </ReactMarkdown>
-      </div>
+      <MathMarkdown content={content} />
       {isStreaming && showStreamingCursor ? (
         <motion.span
           initial={{ opacity: 0 }}

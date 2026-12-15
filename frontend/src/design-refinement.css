@@ -272,8 +272,9 @@
   font-display: swap;
 }
 :root {
-  --font-sans: "MiSans", "Interview Sans", sans-serif;
-  --font-display: "Yingda Display", serif;
+  --font-zhongsong: "STZhongsong", "华文中宋";
+  --font-sans: var(--font-zhongsong), "MiSans", "Interview Sans", sans-serif;
+  --font-display: var(--font-zhongsong), "Yingda Display", serif;
 }
 html,
 body,
@@ -336,7 +337,7 @@ kbd {
 }
 .workspace-nav-label {
   margin: 22px 12px 9px;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: #7583a0;
   letter-spacing: 0.08em;
 }
@@ -354,13 +355,15 @@ kbd {
   height: 19px;
 }
 .workspace-nav-item strong {
+  line-height: 1.5rem;
   display: block;
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 550;
 }
 .workspace-nav-item small {
+  line-height: 1rem;
   display: block;
-  font-size: 10px;
+  font-size: 0.75rem;
   margin-top: 3px;
   opacity: 0.72;
   letter-spacing: 0.015em;

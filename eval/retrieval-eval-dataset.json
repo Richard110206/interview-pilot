@@ -1,0 +1,1266 @@
+{
+ "meta": {
+  "name": "映答双源检索评测集",
+  "version": 1,
+  "date": "2026-11-03",
+  "construction": [
+   "题库部分：从 136 道在用题目中按岗位分层抽样 46 题，每题人工撰写一条改述后的口语化面试问法（不复制原题文本，避免自检索虚高），标注期望命中的题目 ID 作为唯一正确答案。",
+   "知识库部分：20 条自然语言查询，期望命中文档集合由 SQL 逐主题核实（NFKC 归一化后该文档内含该主题的块数 ≥2），未凭印象标注。",
+   "keywords 字段为关键词基线检索提供的查询核心词，取查询中最具区分度的技术词，保证基线是强基线而非稻草人。",
+   "题库样本分布：Java后端 21（并发4/Spring2/MySQL3/Redis4/网络3/集合2/JVM2/MyBatis1）、C++ 5、Go 5、前端 6、测试 5、NLP 4。",
+   "phase 2（题库扩充后）：新增 42 条改述查询，目标题来自联网扩充新增题目（id>157），抽样按岗位配额（Java9/C++6/Go7/前端8/测试6/NLP5），人工逐题撰写改述问法；部分主题与 phase 1 刻意重叠（如闭包、回归测试、智能指针），用于检验在近义干扰题之间的区分度。",
+   "知识查询 relevantDocs 于 2026-11-03 晚按扩容后全库（lib5 全部 55 文档/5901 块）用同一 SQL 规则重算，覆盖新增的极客时间/Qt/阿甘文档。"
+  ],
+  "bankDocNames": {
+   "1": "最强八股文第五版-计算机基础篇",
+   "2": "最强八股文第五版-面经篇",
+   "3": "八股文速记版",
+   "4": "代码随想录·C++篇",
+   "5": "代码随想录·前端篇",
+   "6": "代码随想录·Go篇",
+   "7": "代码随想录·测试常见",
+   "8": "代码随想录·面试宝典(测开)",
+   "9": "代码随想录·NLP算法"
+  }
+ },
+ "bank": [
+  {
+   "qid": 16,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "JUC 里的重入锁和 Java 自带的同步关键字比，差在哪，什么场景该换它？",
+   "keywords": [
+    "synchronized",
+    "ReentrantLock"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 18,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "CAS 这种无锁操作会有一个值被改回去的坑，叫什么，怎么防？",
+   "keywords": [
+    "CAS",
+    "ABA"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 54,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "线程池那几个核心参数各自管什么，任务提交之后的流转顺序说说",
+   "keywords": [
+    "线程池"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 66,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "volatile 能替代锁吗，为什么 i++ 加了它还是不对？",
+   "keywords": [
+    "volatile"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 21,
+   "category": "Java后端",
+   "skillTag": "Spring",
+   "query": "控制反转和依赖注入是不是一回事，Spring 容器里怎么体现的？",
+   "keywords": [
+    "IoC",
+    "控制反转",
+    "依赖注入"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 59,
+   "category": "Java后端",
+   "skillTag": "Spring",
+   "query": "两个 Bean 互相依赖，Spring 靠几级缓存把这个环解开的？",
+   "keywords": [
+    "循环依赖",
+    "三级缓存"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 26,
+   "category": "Java后端",
+   "skillTag": "MySQL",
+   "query": "InnoDB 选 B+ 树做索引，不选哈希表或普通二叉树的理由是什么？",
+   "keywords": [
+    "B+树",
+    "哈希表"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 61,
+   "category": "Java后端",
+   "skillTag": "MySQL",
+   "query": "四种隔离级别分别解决什么问题，默认级别怎么对付幻读？",
+   "keywords": [
+    "隔离级别",
+    "幻读"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 73,
+   "category": "Java后端",
+   "skillTag": "MySQL",
+   "query": "MVCC 里版本链和 Read View 是怎么配合工作的？",
+   "keywords": [
+    "MVCC",
+    "Read View"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 31,
+   "category": "Java后端",
+   "skillTag": "Redis",
+   "query": "布隆过滤器挡缓存穿透的原理是什么，它有什么短板？",
+   "keywords": [
+    "布隆过滤器",
+    "缓存穿透"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 62,
+   "category": "Java后端",
+   "skillTag": "Redis",
+   "query": "缓存穿透、击穿、雪崩分别怎么发生、怎么防？",
+   "keywords": [
+    "缓存穿透",
+    "击穿",
+    "雪崩"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 32,
+   "category": "Java后端",
+   "skillTag": "Redis",
+   "query": "Redis 分布式锁过期了业务还没跑完会怎样，看门狗机制说说",
+   "keywords": [
+    "分布式锁",
+    "看门狗"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 76,
+   "category": "Java后端",
+   "skillTag": "Redis",
+   "query": "ZSet 底层为什么选跳表，不选红黑树？",
+   "keywords": [
+    "跳表",
+    "ZSet"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 63,
+   "category": "Java后端",
+   "skillTag": "网络",
+   "query": "建连为什么是三次不是两次，断开为什么要四次？",
+   "keywords": [
+    "三次握手",
+    "四次挥手"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 81,
+   "category": "Java后端",
+   "skillTag": "网络",
+   "query": "HTTPS 在握手阶段都协商了什么，比 HTTP 多出什么代价？",
+   "keywords": [
+    "HTTPS",
+    "握手"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 39,
+   "category": "Java后端",
+   "skillTag": "网络",
+   "query": "HTTP/2 不是多路复用了吗，怎么还有队头阻塞？",
+   "keywords": [
+    "HTTP/2",
+    "队头阻塞"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 42,
+   "category": "Java后端",
+   "skillTag": "集合",
+   "query": "JDK 8 的 HashMap 相比 7 改了什么，什么时候链表会变成红黑树？",
+   "keywords": [
+    "HashMap",
+    "红黑树"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 52,
+   "category": "Java后端",
+   "skillTag": "集合",
+   "query": "ArrayList 和 LinkedList 的选型依据是什么？",
+   "keywords": [
+    "ArrayList",
+    "LinkedList"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 46,
+   "category": "Java后端",
+   "skillTag": "JVM",
+   "query": "类加载的双亲委派流程讲讲，什么场景会想打破它？",
+   "keywords": [
+    "双亲委派"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 57,
+   "category": "Java后端",
+   "skillTag": "JVM",
+   "query": "G1 相比 CMS 改进了什么？",
+   "keywords": [
+    "G1",
+    "CMS"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 69,
+   "category": "Java后端",
+   "skillTag": "MyBatis",
+   "query": "MyBatis 里井号和美元符号两种取值有什么区别？",
+   "keywords": [
+    "#{}",
+    "${}"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 82,
+   "category": "C++开发",
+   "skillTag": "C++基础",
+   "query": "指针和引用在 C++ 里的核心区别是什么？",
+   "keywords": [
+    "指针",
+    "引用"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 85,
+   "category": "C++开发",
+   "skillTag": "内存与RAII",
+   "query": "new/delete 和 malloc/free 有什么不同？",
+   "keywords": [
+    "new",
+    "malloc"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 91,
+   "category": "C++开发",
+   "skillTag": "内存与RAII",
+   "query": "C++ 智能指针有哪几种，各自适用什么场景？",
+   "keywords": [
+    "智能指针"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 88,
+   "category": "C++开发",
+   "skillTag": "C++并发",
+   "query": "多个线程对一个变量做自增，会不会出问题，为什么？",
+   "keywords": [
+    "线程安全",
+    "a++"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 83,
+   "category": "C++开发",
+   "skillTag": "C++基础",
+   "query": "函数体内用 static 修饰的局部变量有什么特性？",
+   "keywords": [
+    "static"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 100,
+   "category": "Go后端",
+   "skillTag": "Go基础",
+   "query": "Go 的 string 和字节切片怎么选，相互转换有成本吗？",
+   "keywords": [
+    "string",
+    "[]byte"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 101,
+   "category": "Go后端",
+   "skillTag": "Go基础",
+   "query": "make 和 new 在 Go 里分别什么时候用？",
+   "keywords": [
+    "make",
+    "new"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 102,
+   "category": "Go后端",
+   "skillTag": "Go基础",
+   "query": "切片底层扩容的规则是怎样的？",
+   "keywords": [
+    "切片",
+    "扩容"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 109,
+   "category": "Go后端",
+   "skillTag": "Go运行时",
+   "query": "三色标记法怎么工作，写屏障解决什么问题？",
+   "keywords": [
+    "三色",
+    "写屏障"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 103,
+   "category": "Go后端",
+   "skillTag": "Go并发",
+   "query": "Go 的 map 被多个 goroutine 同时读写安全吗？",
+   "keywords": [
+    "并发安全",
+    "map"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 117,
+   "category": "前端开发",
+   "skillTag": "JavaScript",
+   "query": "闭包造成内存泄漏的机理和规避办法？",
+   "keywords": [
+    "闭包"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 119,
+   "category": "前端开发",
+   "skillTag": "JavaScript",
+   "query": "事件循环里宏任务和微任务的执行顺序？",
+   "keywords": [
+    "宏任务",
+    "微任务"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 120,
+   "category": "前端开发",
+   "skillTag": "Vue",
+   "query": "v-if 和 v-show 按什么标准选？",
+   "keywords": [
+    "v-if",
+    "v-show"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 123,
+   "category": "前端开发",
+   "skillTag": "Vue",
+   "query": "Vue3 响应式为什么改用 Proxy？",
+   "keywords": [
+    "Proxy",
+    "defineProperty"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 114,
+   "category": "前端开发",
+   "skillTag": "浏览器与性能",
+   "query": "回流和重绘的区别，怎么减少？",
+   "keywords": [
+    "回流",
+    "重绘"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 113,
+   "category": "前端开发",
+   "skillTag": "HTML与CSS",
+   "query": "em 和 rem 的差异，各举一个用途？",
+   "keywords": [
+    "em",
+    "rem"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 130,
+   "category": "测试开发",
+   "skillTag": "用例设计",
+   "query": "等价类和边界值怎么配合着设计用例？",
+   "keywords": [
+    "等价类",
+    "边界值"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 131,
+   "category": "测试开发",
+   "skillTag": "测试策略",
+   "query": "单元测试和集成测试关注的点差在哪？",
+   "keywords": [
+    "单元测试",
+    "集成测试"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 136,
+   "category": "测试开发",
+   "skillTag": "测试策略",
+   "query": "回归测试怎么做才能不拖慢迭代？",
+   "keywords": [
+    "回归测试"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 140,
+   "category": "测试开发",
+   "skillTag": "测试策略",
+   "query": "冒烟、回归、验收测试的目标和先后顺序？",
+   "keywords": [
+    "冒烟测试",
+    "回归测试",
+    "验收测试"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 133,
+   "category": "测试开发",
+   "skillTag": "用例设计",
+   "query": "给你一个登录页面，从哪些维度设计测试用例？",
+   "keywords": [
+    "登录页"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 146,
+   "category": "算法与NLP",
+   "skillTag": "Transformer",
+   "query": "注意力打分为什么要除以根号 dk？",
+   "keywords": [
+    "点积",
+    "缩放"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 147,
+   "category": "算法与NLP",
+   "skillTag": "预训练模型",
+   "query": "BERT 为什么选 LayerNorm 不用 BatchNorm？",
+   "keywords": [
+    "Layer Normalization",
+    "Batch"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 149,
+   "category": "算法与NLP",
+   "skillTag": "分词",
+   "query": "BPE 和 WordPiece 构词表的思路差在哪？",
+   "keywords": [
+    "BPE",
+    "WordPiece"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 151,
+   "category": "算法与NLP",
+   "skillTag": "模型评估",
+   "query": "正负样本失衡时，准确率还能信吗，该看什么指标？",
+   "keywords": [
+    "不均衡",
+    "准确率"
+   ],
+   "phase": 1
+  },
+  {
+   "qid": 159,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "ThreadLocal 的 key 不是弱引用吗，怎么还会漏内存？",
+   "keywords": [
+    "ThreadLocal",
+    "弱引用"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 185,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "进程和线程到底怎么分工的，各自管什么？",
+   "keywords": [
+    "进程",
+    "线程"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 198,
+   "category": "Java后端",
+   "skillTag": "并发",
+   "query": "线程池里 ThreadLocal 没清理会出什么幺蛾子？",
+   "keywords": [
+    "ThreadLocal",
+    "线程池"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 211,
+   "category": "Java后端",
+   "skillTag": "MySQL",
+   "query": "RR 级别幻读真的解决了吗？快照读和当前读分别怎么处理？",
+   "keywords": [
+    "幻读",
+    "RR"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 224,
+   "category": "Java后端",
+   "skillTag": "Redis",
+   "query": "每天几千万 UV 怎么统计内存才爆不了？",
+   "keywords": [
+    "HyperLogLog",
+    "UV"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 237,
+   "category": "Java后端",
+   "skillTag": "Redis",
+   "query": "秒杀扣库存怎么保证不多扣？只靠 Lua 脚本行不行？",
+   "keywords": [
+    "库存",
+    "原子"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 250,
+   "category": "Java后端",
+   "skillTag": "Spring",
+   "query": "REQUIRED、REQUIRES_NEW、NESTED 三种传播什么时候用哪个？",
+   "keywords": [
+    "REQUIRES_NEW",
+    "NESTED"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 263,
+   "category": "Java后端",
+   "skillTag": "JVM",
+   "query": "一个 .java 文件从加载到执行，JVM 里面都谁在干活？",
+   "keywords": [
+    "类加载器",
+    "执行引擎"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 276,
+   "category": "Java后端",
+   "skillTag": "网络",
+   "query": "同一条 TCP 连接上，前一个响应很慢会怎样？",
+   "keywords": [
+    "HTTP/1.1",
+    "TCP"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 290,
+   "category": "C++开发",
+   "skillTag": "C++基础",
+   "query": "什么时候该用引用什么时候该用指针？",
+   "keywords": [
+    "引用",
+    "指针"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 297,
+   "category": "C++开发",
+   "skillTag": "C++基础",
+   "query": "三种智能指针各自管什么样的所有权？shared_ptr 循环引用怎么破？",
+   "keywords": [
+    "unique_ptr",
+    "shared_ptr"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 304,
+   "category": "C++开发",
+   "skillTag": "C++基础",
+   "query": "基类析构不是 virtual 会发生什么？",
+   "keywords": [
+    "virtual",
+    "析构"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 311,
+   "category": "C++开发",
+   "skillTag": "C++基础",
+   "query": "对象放栈上和放堆上，差别都在哪？",
+   "keywords": [
+    "栈",
+    "堆"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 325,
+   "category": "C++开发",
+   "skillTag": "内存与RAII",
+   "query": "RAII 的核心思路是什么，为什么说它比手动 new/delete 安全？",
+   "keywords": [
+    "RAII"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 332,
+   "category": "C++开发",
+   "skillTag": "内存与RAII",
+   "query": "new 完对象中间抛异常，资源怎么办？怎么改写才安全？",
+   "keywords": [
+    "RAII",
+    "异常"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 339,
+   "category": "C++开发",
+   "skillTag": "内存与RAII",
+   "query": "网络连接的 fd 和缓冲区怎么管理才不漏？",
+   "keywords": [
+    "RAII",
+    "连接"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 350,
+   "category": "Go后端",
+   "skillTag": "Go基础",
+   "query": "People 接口装了个 nil 的 Student，调用 Speak 会怎样？",
+   "keywords": [
+    "接口",
+    "nil"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 357,
+   "category": "Go后端",
+   "skillTag": "Go基础",
+   "query": "defer 里改返回值，什么时候能改成功？",
+   "keywords": [
+    "defer"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 364,
+   "category": "Go后端",
+   "skillTag": "Go基础",
+   "query": "切片能不能当 map 的 key？为什么？",
+   "keywords": [
+    "map",
+    "key"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 371,
+   "category": "Go后端",
+   "skillTag": "Go并发",
+   "query": "goroutine 数量一直涨，从哪查起？",
+   "keywords": [
+    "goroutine",
+    "泄漏"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 378,
+   "category": "Go后端",
+   "skillTag": "Go并发",
+   "query": "for 里裸跑 select 会有什么问题？",
+   "keywords": [
+    "select"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 385,
+   "category": "Go后端",
+   "skillTag": "Go运行时",
+   "query": "G、M、P 各是什么，调大 GOMAXPROCS 有用吗？",
+   "keywords": [
+    "GOMAXPROCS",
+    "GMP"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 392,
+   "category": "Go后端",
+   "skillTag": "Go框架",
+   "query": "Gin 里怎么给一组路由统一加鉴权还放行登录接口？",
+   "keywords": [
+    "Gin",
+    "中间件"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 399,
+   "category": "前端开发",
+   "skillTag": "JavaScript",
+   "query": "闭包到底怎么形成的，举两个你真用过的场景？",
+   "keywords": [
+    "闭包"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 406,
+   "category": "前端开发",
+   "skillTag": "JavaScript",
+   "query": "obj.fn()、直接 fn()、new Fn()、箭头函数，四种 this 各指向谁？",
+   "keywords": [
+    "this"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 413,
+   "category": "前端开发",
+   "skillTag": "JavaScript",
+   "query": "对象方法里再套一个普通函数，里面的 this 是谁？",
+   "keywords": [
+    "this"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 420,
+   "category": "前端开发",
+   "skillTag": "Vue",
+   "query": "Vue 是 MVC 还是 MVVM？差别讲讲",
+   "keywords": [
+    "MVVM",
+    "MVC"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 427,
+   "category": "前端开发",
+   "skillTag": "Vue",
+   "query": "v-for 用 index 当 key 会出什么 bug？",
+   "keywords": [
+    "key",
+    "v-for"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 434,
+   "category": "前端开发",
+   "skillTag": "浏览器与性能",
+   "query": "强缓存和协商缓存怎么配合，各看哪些头？",
+   "keywords": [
+    "强缓存",
+    "协商缓存"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 441,
+   "category": "前端开发",
+   "skillTag": "浏览器与性能",
+   "query": "上万条列表直接渲染卡死了，怎么办？",
+   "keywords": [
+    "渲染",
+    "DOM"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 448,
+   "category": "前端开发",
+   "skillTag": "浏览器与性能",
+   "query": "让你封装一个带 TTL 的请求缓存函数，怎么设计？",
+   "keywords": [
+    "缓存",
+    "fetch"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 459,
+   "category": "测试开发",
+   "skillTag": "测试策略",
+   "query": "测试左移是什么，日常怎么落地？",
+   "keywords": [
+    "左移",
+    "Shift"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 467,
+   "category": "测试开发",
+   "skillTag": "测试策略",
+   "query": "迭代快的项目回归怎么设计才不拖后腿？",
+   "keywords": [
+    "回归测试"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 475,
+   "category": "测试开发",
+   "skillTag": "用例设计",
+   "query": "直播间功能让你来测，三个端各覆盖什么？",
+   "keywords": [
+    "直播",
+    "用例"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 483,
+   "category": "测试开发",
+   "skillTag": "用例设计",
+   "query": "怎么判断一套用例写得够不够？",
+   "keywords": [
+    "用例",
+    "评审"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 491,
+   "category": "测试开发",
+   "skillTag": "接口测试",
+   "query": "注册接口的测试用例你会从哪几块入手？",
+   "keywords": [
+    "注册接口",
+    "用例"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 499,
+   "category": "测试开发",
+   "skillTag": "自动化测试",
+   "query": "手工回归要不要自动化，你怎么算这笔账？",
+   "keywords": [
+    "自动化",
+    "回归"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 509,
+   "category": "算法与NLP",
+   "skillTag": "Transformer",
+   "query": "自注意力那套 QKV 计算流程走一遍，复杂度多少？",
+   "keywords": [
+    "自注意力"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 515,
+   "category": "算法与NLP",
+   "skillTag": "Transformer",
+   "query": "Q 和 K 为什么不用同一个投影矩阵？",
+   "keywords": [
+    "Q",
+    "K"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 521,
+   "category": "算法与NLP",
+   "skillTag": "预训练模型",
+   "query": "从网页和代码攒预训练语料，清洗去重怎么做？",
+   "keywords": [
+    "预训练",
+    "去重"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 527,
+   "category": "算法与NLP",
+   "skillTag": "分词",
+   "query": "电商评论里品牌名总被切碎，不重训模型有什么办法？",
+   "keywords": [
+    "分词",
+    "新词"
+   ],
+   "phase": 2
+  },
+  {
+   "qid": 533,
+   "category": "算法与NLP",
+   "skillTag": "序列标注",
+   "query": "CRF 解码的 Viterbi 怎么写？",
+   "keywords": [
+    "CRF",
+    "Viterbi"
+   ],
+   "phase": 2
+  }
+ ],
+ "knowledge": [
+  {
+   "query": "进程和线程的区别，各自的开销在哪",
+   "keywords": [
+    "进程",
+    "线程"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    17,
+    18,
+    19,
+    21,
+    23,
+    26,
+    27,
+    29,
+    30,
+    31,
+    34,
+    36,
+    42,
+    45,
+    47,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "query": "死锁产生的必要条件有哪些",
+   "keywords": [
+    "死锁"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    19
+   ]
+  },
+  {
+   "query": "TCP 三次握手为什么是三次不是两次",
+   "keywords": [
+    "三次握手"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    5,
+    18,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "query": "TCP 和 UDP 的差异和选型",
+   "keywords": [
+    "UDP"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    18,
+    25,
+    29,
+    30,
+    31,
+    35,
+    37,
+    38,
+    42,
+    62
+   ]
+  },
+  {
+   "query": "HTTPS 的加密和证书验证过程",
+   "keywords": [
+    "HTTPS"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    18
+   ]
+  },
+  {
+   "query": "Redis RDB 和 AOF 持久化对比",
+   "keywords": [
+    "RDB",
+    "AOF"
+   ],
+   "relevantDocs": [
+    1
+   ]
+  },
+  {
+   "query": "InnoDB 事务隔离级别有哪些",
+   "keywords": [
+    "隔离级别"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    20
+   ]
+  },
+  {
+   "query": "虚拟内存和页表的作用",
+   "keywords": [
+    "虚拟内存"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "query": "红黑树有什么特性",
+   "keywords": [
+    "红黑树"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    4,
+    17,
+    56
+   ]
+  },
+  {
+   "query": "Cookie 和 Session 的区别",
+   "keywords": [
+    "Cookie",
+    "Session"
+   ],
+   "relevantDocs": [
+    1,
+    3,
+    5
+   ]
+  },
+  {
+   "query": "前端跨域的解决方案",
+   "keywords": [
+    "跨域"
+   ],
+   "relevantDocs": [
+    2,
+    5
+   ]
+  },
+  {
+   "query": "Vue 响应式原理",
+   "keywords": [
+    "Vue",
+    "响应式"
+   ],
+   "relevantDocs": [
+    2,
+    5
+   ]
+  },
+  {
+   "query": "闭包的概念和应用",
+   "keywords": [
+    "闭包"
+   ],
+   "relevantDocs": [
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "query": "智能指针的使用场景",
+   "keywords": [
+    "智能指针"
+   ],
+   "relevantDocs": [
+    2,
+    4,
+    17
+   ]
+  },
+  {
+   "query": "GMP 调度模型",
+   "keywords": [
+    "GMP",
+    "调度"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    6,
+    18,
+    49,
+    56
+   ]
+  },
+  {
+   "query": "垃圾回收算法有哪些",
+   "keywords": [
+    "垃圾回收"
+   ],
+   "relevantDocs": [
+    2,
+    5,
+    6
+   ]
+  },
+  {
+   "query": "测试用例设计方法",
+   "keywords": [
+    "用例设计",
+    "等价类"
+   ],
+   "relevantDocs": [
+    2,
+    7,
+    8
+   ]
+  },
+  {
+   "query": "Transformer 编码器解码器结构",
+   "keywords": [
+    "Transformer",
+    "编码器"
+   ],
+   "relevantDocs": [
+    9
+   ]
+  },
+  {
+   "query": "BERT 预训练任务",
+   "keywords": [
+    "BERT",
+    "预训练"
+   ],
+   "relevantDocs": [
+    2,
+    9
+   ]
+  },
+  {
+   "query": "常见 HTTP 状态码",
+   "keywords": [
+    "状态码"
+   ],
+   "relevantDocs": [
+    1,
+    2,
+    3,
+    5,
+    8
+   ]
+  }
+ ]
+}

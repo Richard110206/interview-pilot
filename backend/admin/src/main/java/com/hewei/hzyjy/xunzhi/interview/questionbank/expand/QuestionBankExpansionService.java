@@ -134,7 +134,8 @@ public class QuestionBankExpansionService {
                 java.util.Map.of("role", "system", "content", system),
                 java.util.Map.of("role", "user", "content", user)));
         payload.put("response_format", java.util.Map.of("type", "json_object"));
-        payload.put("max_tokens", 4096);
+        // 10 题长参考答案的 JSON 可能超过 4k tokens 被截断导致解析失败，放宽到 8k
+        payload.put("max_tokens", 8192);
         payload.put("stream", false);
         HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/chat/completions"))
                 .timeout(Duration.ofSeconds(90))

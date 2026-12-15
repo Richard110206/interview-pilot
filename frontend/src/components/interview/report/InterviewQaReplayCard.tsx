@@ -155,12 +155,7 @@ export default function InterviewQaReplayCard({
       >
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <div
-              className={cn(
-                "flex items-center gap-2",
-                isDetail ? "text-xs" : "text-[11px]",
-              )}
-            >
+            <div className="flex items-center gap-2 text-sm">
               <span
                 className={cn(
                   showFollowUpBadge ? "text-primary" : "text-muted-foreground",
@@ -173,8 +168,8 @@ export default function InterviewQaReplayCard({
                   className={cn(
                     "inline-flex items-center rounded-md border border-transparent bg-secondary/60 text-primary",
                     isDetail
-                      ? "px-2.5 py-1 text-[11px]"
-                      : "px-2 py-0.5 text-[10px]",
+                      ? "px-2.5 py-1 text-xs"
+                      : "px-2 py-0.5 text-xs",
                   )}
                 >
                   追问
@@ -184,7 +179,7 @@ export default function InterviewQaReplayCard({
             <p
               className={cn(
                 "font-medium text-foreground",
-                isDetail ? "text-lg leading-8" : "text-sm",
+                isDetail ? "text-lg leading-7" : "text-base leading-6",
               )}
             >
               {item.question}
@@ -194,7 +189,7 @@ export default function InterviewQaReplayCard({
             <div
               className={cn(
                 "shrink-0 text-indigo-500",
-                isDetail ? "text-base" : "text-xs",
+                isDetail ? "text-base" : "text-sm",
               )}
             >
               得分 {item.score}
@@ -202,22 +197,12 @@ export default function InterviewQaReplayCard({
           ) : null}
         </div>
 
-        <p
-          className={cn(
-            "mt-2 text-muted-foreground",
-            isDetail ? "text-base leading-8" : "text-xs leading-6",
-          )}
-        >
+        <p className="mt-2 text-base leading-7 text-foreground">
           {item.answer}
         </p>
 
         {item.followUpNeeded ? (
-          <p
-            className={cn(
-              "mt-2 text-primary",
-              isDetail ? "text-sm" : "text-[11px]",
-            )}
-          >
+          <p className="mt-2 text-sm text-primary">
             该轮回答触发了继续追问判定
           </p>
         ) : null}
@@ -231,7 +216,7 @@ export default function InterviewQaReplayCard({
                 size={isDetail ? "default" : "sm"}
                 className={cn(
                   "rounded-md text-primary hover:bg-primary/5 hover:text-emerald-800",
-                  isDetail ? "px-4 text-sm" : "h-7 px-3 text-xs",
+                  isDetail ? "px-4 text-sm" : "min-h-9 px-3 text-sm",
                   isFeedbackVisible &&
                     "border border-emerald-200 bg-primary/5 text-emerald-800",
                 )}
@@ -259,8 +244,8 @@ export default function InterviewQaReplayCard({
                     className={cn(
                       "mt-2 rounded-lg border border-emerald-200 bg-primary/5 text-emerald-800",
                       isDetail
-                        ? "px-4 py-3 text-sm leading-7"
-                        : "px-3 py-2 text-xs leading-6",
+                        ? "px-4 py-3 text-base leading-7"
+                        : "px-3 py-2 text-base leading-7",
                     )}
                   >
                     {feedback}
@@ -280,7 +265,7 @@ export default function InterviewQaReplayCard({
         <p
           className={cn(
             "font-medium text-foreground",
-            isDetail ? "text-xl" : "text-sm",
+            isDetail ? "text-xl" : "text-lg",
           )}
         >
           面试问答回放
@@ -350,7 +335,7 @@ export default function InterviewQaReplayCard({
                       "mb-3 inline-flex items-center rounded-md border border-transparent bg-secondary/60 text-primary",
                       isDetail
                         ? "px-3 py-1.5 text-xs"
-                        : "px-2.5 py-1 text-[11px]",
+                        : "px-2.5 py-1 text-xs",
                     )}
                   >
                     追问链路（共 {group.followUps.length} 轮）

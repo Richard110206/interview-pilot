@@ -58,9 +58,9 @@ public class KnowledgeRagService {
     /**
      * 文档切块入库后批量向量化。失败仅告警，块数据仍在 MySQL，可重建索引恢复。
      */
-    public void indexDocument(KnowledgeDocumentDO document, List<KnowledgeChunkDO> chunks) {
+    public boolean indexDocument(KnowledgeDocumentDO document, List<KnowledgeChunkDO> chunks) {
         if (!isEnabled() || document == null || chunks == null || chunks.isEmpty()) {
-            return;
+            return false;
         }
         try {
             EmbeddingStore<TextSegment> store = embeddingStoreProvider.getObject();
@@ -71,11 +71,13 @@ public class KnowledgeRagService {
                 for (KnowledgeChunkDO chunk : batch) {
                     segments.add(TextSegment.from(embeddingText(document, chunk), metadata(chunk)));
                 }
-                store.addAll(model.embedAll(segments).content(), segments);
+                store.addAll(batch.stream().map(c->c.getId().toString()).toList(),model.embedAll(segments).content(), segments);
             }
             log.info("知识文档向量索引完成, documentId={}, chunks={}", document.getId(), chunks.size());
+            return true;
         } catch (Exception e) {
             log.warn("知识文档向量化失败，可稍后重建索引, documentId={}, error={}", document.getId(), e.getMessage());
+            return false;
         }
     }
 
@@ -85,6 +87,7 @@ public class KnowledgeRagService {
         }
         try {
             EmbeddingStore<TextSegment> store = embeddingStoreProvider.getObject();
+            store.removeAll(dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey("documentId").isEqualTo(documentId.toString()));
             chunkMapper.selectList(com.baomidou.mybatisplus.core.toolkit.Wrappers.<KnowledgeChunkDO>lambdaQuery().eq(KnowledgeChunkDO::getDocumentId, documentId))
                     .forEach(chunk -> store.remove(chunk.getId().toString()));
         } catch (Exception e) {
@@ -96,30 +99,72 @@ public class KnowledgeRagService {
      * 语义检索知识块。未启用或失败时返回空列表。
      */
     public List<KnowledgeHit> searchKnowledge(String query, int topK) {
-        if (!isEnabled() || StrUtil.isBlank(query)) {
-            return List.of();
-        }
+        return searchForUser(query,topK,null,null);
+    }
+
+    /** SQL defines the permitted documents before vector ranking and revalidates every returned chunk. */
+    public List<KnowledgeHit> searchForUser(String query,int topK,Long userId,Long libraryId) {
+        if(StrUtil.isBlank(query))return List.of();
+        // 上限从 10 放宽到 50：交互检索不受影响（前端传 ≤5），知识图谱按标签采样需要更大窗口
+        int limit=Math.max(1,Math.min(topK<=0?properties.getTopK():topK,50));
+        var visible=documentMapper.selectList(com.baomidou.mybatisplus.core.toolkit.Wrappers.<KnowledgeDocumentDO>lambdaQuery()
+                .eq(KnowledgeDocumentDO::getDelFlag,0).eq(KnowledgeDocumentDO::getStatus,1)
+                .eq(libraryId!=null,KnowledgeDocumentDO::getLibraryId,libraryId)
+                .and(q->{q.eq(KnowledgeDocumentDO::getVisibility,"PUBLIC");if(userId!=null)q.or().eq(KnowledgeDocumentDO::getOwnerId,userId);}));
+        if(visible.isEmpty())return List.of();
+        var ids=visible.stream().map(d->d.getId().toString()).toList();
+        List<KnowledgeHit> found=new ArrayList<>();
+        if(isEnabled()) {
         try {
-            int limit = Math.max(1, Math.min(topK <= 0 ? properties.getTopK() : topK, 10));
+            var embedding=embeddingModelProvider.getObject().embed(query).content();
+            for(int from=0;from<ids.size();from+=200) {
+            var batch=ids.subList(from,Math.min(ids.size(),from+200));
             List<EmbeddingMatch<TextSegment>> matches = embeddingStoreProvider.getObject()
                     .search(EmbeddingSearchRequest.builder()
-                            .queryEmbedding(embeddingModelProvider.getObject().embed(query).content())
+                            .queryEmbedding(embedding)
+                            .filter(dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey("documentId").isIn(batch))
                             .maxResults(limit)
                             .minScore(properties.getMinScore())
                             .build())
                     .matches();
-            return matches.stream()
-                    .map(match -> new KnowledgeHit(
-                            match.embedded().metadata().getString("chunkKey"),
-                            Long.valueOf(match.embedded().metadata().getString("documentId")),
-                            StrUtil.nullToEmpty(match.embedded().metadata().getString("heading")),
-                            match.score(),
-                            match.embedded().text()))
-                    .toList();
+            for(var match:matches) {
+                if(match.embedded()==null)continue;
+                String key=match.embedded().metadata().getString("chunkKey");
+                var chunk=chunkMapper.selectById(Long.valueOf(key));
+                if(chunk==null || !Integer.valueOf(0).equals(chunk.getDelFlag()) || !ids.contains(chunk.getDocumentId().toString()))continue;
+                var doc=documentMapper.selectById(chunk.getDocumentId());
+                if(canRead(doc,userId,libraryId))found.add(new KnowledgeHit(key,doc.getId(),StrUtil.nullToEmpty(chunk.getHeading()),match.score(),chunk.getContent()));
+            }
+            }
         } catch (Exception e) {
-            log.warn("知识库向量检索失败，降级为空结果, error={}", e.getMessage());
-            return List.of();
+            log.warn("知识库向量检索失败，改用授权范围内的文本检索, error={}", e.getClass().getSimpleName());
         }
+        }
+        if(found.isEmpty()) {
+            java.util.Set<String> terms=new java.util.HashSet<>();
+            var matcher=java.util.regex.Pattern.compile("[a-z0-9_]+|[\\p{IsHan}]+").matcher(query.toLowerCase(java.util.Locale.ROOT));
+            while(matcher.find()) {
+                String term=matcher.group();terms.add(term);
+                if(term.matches("[\\p{IsHan}]{3,}"))for(int i=0;i<term.length()-1;i++)terms.add(term.substring(i,i+2));
+            }
+            var candidates=chunkMapper.selectList(com.baomidou.mybatisplus.core.toolkit.Wrappers.<KnowledgeChunkDO>lambdaQuery()
+                    .in(KnowledgeChunkDO::getDocumentId,visible.stream().map(KnowledgeDocumentDO::getId).toList())
+                    .eq(KnowledgeChunkDO::getDelFlag,0).orderByAsc(KnowledgeChunkDO::getId).last("LIMIT 10000"));
+            for(var chunk:candidates) {
+                String text=chunk.getContent().toLowerCase(java.util.Locale.ROOT);
+                long count=terms.stream().filter(text::contains).count();
+                if(count==0)continue;
+                var doc=documentMapper.selectById(chunk.getDocumentId());
+                if(canRead(doc,userId,libraryId))found.add(new KnowledgeHit(chunk.getId().toString(),doc.getId(),StrUtil.nullToEmpty(chunk.getHeading()),
+                        Math.min(.99,count/(double)Math.max(1,terms.size())),chunk.getContent()));
+            }
+        }
+        return found.stream().sorted(java.util.Comparator.comparingDouble(KnowledgeHit::score).reversed()).limit(limit).toList();
+    }
+    private boolean canRead(KnowledgeDocumentDO doc,Long user,Long library) {
+        return doc!=null && Integer.valueOf(0).equals(doc.getDelFlag()) && Integer.valueOf(1).equals(doc.getStatus())
+                && (library==null || library.equals(doc.getLibraryId()))
+                && ("PUBLIC".equals(doc.getVisibility()) || user!=null && user.equals(doc.getOwnerId()));
     }
 
     /**

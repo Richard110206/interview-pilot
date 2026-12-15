@@ -15,6 +15,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class PdfKnowledgeSplitter {
+    public SplitResult splitText(String text,int chunkSize,int overlap) {
+        return new SplitResult(0,splitOversized(mergeTinyBlocks(splitByBoundaries(text)),chunkSize,overlap));
+    }
 
     /** 章节号开头：如 "1."、"2.3、"、"12、"，行较短视为标题。 */
     private static final Pattern SECTION_HEADING = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){0,2}[、.．\\s].{0,50}$");

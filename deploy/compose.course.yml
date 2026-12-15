@@ -1,0 +1,67 @@
+# Overlay: docker compose --env-file ../../.local/runtime.env -f compose.local.yml -f compose.course.yml up -d
+services:
+  mysql:
+    networks:
+      default:
+        ipv4_address: 172.17.187.31
+  mongo:
+    networks:
+      default:
+        ipv4_address: 172.17.187.33
+  redis:
+    networks:
+      default:
+        ipv4_address: 172.17.187.32
+  backend:
+    image: eclipse-temurin:21-jre
+    working_dir: /app
+    entrypoint: ["java", "-Dfile.encoding=UTF-8", "-jar", "/app/app.jar"]
+    env_file: ../../.local/runtime.env
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8002
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MONGODB_HOST: mongo
+      MONGODB_PORT: 27017
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      XUNZHI_STORAGE_BASE_DIR: /data
+      XUNZHI_LOG_DIR: /data/logs-course
+      XUNZHI_VOICE_ALLOWED_ORIGINS: http://172.17.187.10
+    volumes:
+      - ../backend/admin/target/xunzhi-admin-1.0-SNAPSHOT.jar:/app/app.jar:ro
+      - ../../.local/data:/data
+    depends_on:
+      mysql: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks:
+      default:
+        ipv4_address: 172.17.187.20
+  web:
+    image: nginx:1.28-alpine
+    volumes:
+      - ../frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx.course.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [backend]
+    networks:
+      default:
+        ipv4_address: 172.17.187.10
+  browser-proxy:
+    image: node:22-alpine
+    entrypoint: ["node", "/proxy/course-browser-proxy.js"]
+    volumes:
+      - ./course-browser-proxy.js:/proxy/course-browser-proxy.js:ro
+    ports:
+      - "127.0.0.1:18888:18888"
+    networks:
+      default:
+        ipv4_address: 172.17.187.50
+networks:
+  default:
+    name: lqx-ai-meeting-course
+    ipam:
+      config:
+        - subnet: 172.17.187.0/24
+          gateway: 172.17.187.1

@@ -33,8 +33,8 @@ public class InterviewProjectStore {
             Source s=new Source();s.setKind("code");s.setId(id);s.setTitle(path+":"+lineStart+"—"+lineEnd);s.setContent(content);
             s.setRepositoryUrl(repositoryUrl);s.setCommitSha(commitSha);s.setFilePath(path);s.setLineStart(lineStart);s.setLineEnd(lineEnd);
             String encoded=Arrays.stream(path.split("/")).map(p->java.net.URLEncoder.encode(p,java.nio.charset.StandardCharsets.UTF_8).replace("+","%20")).reduce((a,b)->a+"/"+b).orElse("");
-            s.setSourceUrl(repositoryUrl+"/blob/"+commitSha+"/"+encoded+"#L"+lineStart+"-L"+lineEnd);
-            s.setSourceNote("本场引用的 GitHub 源码快照 · "+commitSha.substring(0,12));return s;
+            if(repositoryUrl!=null && repositoryUrl.startsWith("https://github.com/")) s.setSourceUrl(repositoryUrl+"/blob/"+commitSha+"/"+encoded+"#L"+lineStart+"-L"+lineEnd);
+            s.setSourceNote((repositoryUrl==null||repositoryUrl.isBlank()?"上传源码快照 · ":"GitHub 源码快照 · ")+commitSha.substring(0,12));return s;
         }
     }
     public ImportJob read(String session){return mongo.findById(session,ImportJob.class,JOBS);}

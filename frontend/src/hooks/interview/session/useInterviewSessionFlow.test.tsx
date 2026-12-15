@@ -94,6 +94,17 @@ describe("useInterviewSessionFlow", () => {
     finishInterviewSessionMock.mockResolvedValue(undefined);
   });
 
+  it("reuses request identity when retrying a voice answer after a lost response", async () => {
+    useParamsMock.mockReturnValue({ sessionId: "session-1" });
+    const { result } = renderSessionFlow();
+    await waitFor(() => expect(result.current.currentQuestionNumber).toBe("Q1"));
+    answerInterviewQuestionMock.mockRejectedValueOnce(new Error("lost response"));
+    await act(async () => { expect(await result.current.submitAnswer("口述答案", true)).toBe(false); });
+    await act(async () => { expect(await result.current.submitAnswer("口述答案", true)).toEqual({ requestId: expect.any(String) }); });
+    expect(answerInterviewQuestionMock.mock.calls[0][0].requestId).toBe(answerInterviewQuestionMock.mock.calls[1][0].requestId);
+    expect(result.current.messages.some(message => message.content === "Feedback content")).toBe(false);
+  });
+
   it("syncs the route session into storage and loads the current question", async () => {
     useParamsMock.mockReturnValue({
       sessionId: "route-session",

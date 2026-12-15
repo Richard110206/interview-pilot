@@ -70,7 +70,7 @@ public class InterviewEvaluationService {
                             "Answer: %s\n" +
                             "Requirements:\n" +
                             "1. score must be an integer in [0,100].\n" +
-                            "2. feedback must be concise and practical.\n" +
+                            "2. feedback must be concise and practical. Also return relevance: on_topic, off_topic or noise. Incorrect but related answers are on_topic. Return spoken_reaction: one short natural Chinese acknowledgment of the actual answer, without scores or a new question.\n" +
                             "3. missing_points must be an array of strings.\n" +
                             "4. follow_up_needed must be true or false.\n" +
                             "5. If follow_up_needed is true, follow_up_question must be non-empty.\n" +

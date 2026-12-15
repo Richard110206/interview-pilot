@@ -4,7 +4,7 @@ export const MARKETING_PROJECT_DEMO_VIDEO_SRC = "/videos/yingda-demo.mp4";
 export const MARKETING_TEXT = {
   heroTitle: "映答",
   heroSubtitle:
-    "检索增强的 AI 模拟面试：真题题库与知识库双源驱动，按你的简历出题、追问、评分、出报告。",
+    "面向计算机技术岗的模拟面试。围绕简历与项目练习技术问答，再用逐题评分和资料引用复盘。",
   startNow: "马上面试",
   secondaryAction: "逛逛题库",
   projectDemoTitle: "真实系统演示",

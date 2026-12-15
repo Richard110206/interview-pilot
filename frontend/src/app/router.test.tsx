@@ -55,7 +55,19 @@ vi.mock("@/pages/interview/InterviewReportPage", () => ({
   },
 }));
 
+vi.mock("@/pages/knowledge/KnowledgePage", () => ({
+  default: () => <div>study-library-page</div>,
+}));
+
 describe("appRoutes", () => {
+  it("redirects the legacy question-bank URL into the merged library", async () => {
+    const router = createMemoryRouter(appRoutes, {
+      initialEntries: ["/question-bank"],
+    });
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByText("study-library-page")).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/knowledge");
+  });
   it("loads the marketing home route lazily", async () => {
     const router = createMemoryRouter(appRoutes, {
       initialEntries: ["/"],

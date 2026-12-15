@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { ROUTES } from "@/lib/constants";
@@ -28,6 +28,7 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
   const [isInterviewSubmitting, setIsInterviewSubmitting] = useState(false);
   const [interviewError, setInterviewError] = useState<string | null>(null);
   const [isEndingInterview, setIsEndingInterview] = useState(false);
+  const answerAttempt = useRef<{ key: string; requestId: string } | null>(null);
 
   const {
     interviewerSessionId: storedInterviewerSessionId,
@@ -160,21 +161,21 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
     });
   }, []);
 
-  const handleSend = useCallback(async () => {
+  const submitAnswer = useCallback(async (answer: string, voice = false) => {
     if (!isReady || isInterviewSubmitting) {
-      return;
+      return false;
     }
 
-    const nextInput = input.trim();
+    const nextInput = answer.trim();
     if (!nextInput) {
-      return;
+      return false;
     }
     const activeQuestionNumber = currentQuestionNumber?.trim();
     if (!activeQuestionNumber) {
       const message = "当前题号缺失，请先等待题目加载完成后再提交。";
       setInterviewError(message);
       appendErrorMessage(message);
-      return;
+      return false;
     }
 
     setInterviewError(null);
@@ -189,11 +190,13 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
         throw new Error("Please upload and analyze resume first");
       }
 
+      const attemptKey = `${activeSessionId}:${activeQuestionNumber}:${currentFollowUpCount}:${nextInput}`;
+      if (answerAttempt.current?.key !== attemptKey) answerAttempt.current = { key: attemptKey, requestId: generateRequestId() };
       const response = await interviewService.answerInterviewQuestion({
         sessionId: activeSessionId,
         questionNumber: activeQuestionNumber,
         answerContent: nextInput,
-        requestId: generateRequestId(),
+        requestId: answerAttempt.current.requestId,
       });
       stopThinkingIndicator();
 
@@ -204,10 +207,10 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
       }
 
       const progressPatch = buildInterviewProgressPatch(response);
-      const feedbackText = response.feedback?.trim();
+      const feedbackText = (response.retainedQuestion ? response.spokenReply : response.feedback)?.trim();
       applyProgressPatch(progressPatch);
 
-      if (feedbackText) {
+      if (feedbackText && !voice) {
         await appendAssistantMessage(feedbackText, {
           fakeStream: true,
           variant: CHAT_MESSAGE_VARIANT.feedback,
@@ -217,10 +220,11 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
       }
 
       if (progressPatch.currentQuestionContent) {
-        if (feedbackText) {
+        if (feedbackText && !voice) {
           await pauseBetweenMessages();
         }
-        await appendNextQuestionMessage(
+        if (voice) await appendAssistantMessage([response.spokenReply, progressPatch.currentQuestionContent].filter(Boolean).join("\n\n"));
+        else await appendNextQuestionMessage(
           progressPatch.currentQuestionContent,
           progressPatch.currentQuestionNumber,
           progressPatch.isCurrentQuestionFollowUp,
@@ -231,6 +235,9 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
       if (progressPatch.isInterviewFinished) {
         appendSystemMessage("面试已结束，正在保存记录...");
       }
+      const requestId = answerAttempt.current.requestId;
+      answerAttempt.current = null;
+      return voice ? { requestId } : true;
     } catch (error) {
       stopThinkingIndicator();
       const message =
@@ -239,6 +246,7 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
           : "Failed to submit answer, please retry";
       setInterviewError(message);
       appendErrorMessage(message);
+      return false;
     } finally {
       setIsInterviewSubmitting(false);
     }
@@ -250,7 +258,7 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
     appendUserMessage,
     applyProgressPatch,
     currentQuestionNumber,
-    input,
+    currentFollowUpCount,
     interviewerSessionId,
     isInterviewSubmitting,
     isReady,
@@ -258,6 +266,8 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
     startThinkingIndicator,
     stopThinkingIndicator,
   ]);
+
+  const handleSend = useCallback(async () => { await submitAnswer(input); }, [input, submitAnswer]);
 
   const handleEndInterview = useCallback(async () => {
     if (isEndingInterview) {
@@ -321,6 +331,7 @@ export function useInterviewSessionFlow(user: InterviewFlowUser) {
     resetInterviewFlow,
     syncNextQuestion,
     handleSend,
+    submitAnswer,
     handleEndInterview,
     appendUserMessage,
     appendSystemMessage,

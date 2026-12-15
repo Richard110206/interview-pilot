@@ -64,7 +64,9 @@ export default function AuthFormCard({
           <Input
             id="auth-username"
             name="username"
-            placeholder="输入你的用户名"
+            placeholder={
+              isLogin ? "输入你的用户名" : "3–64位字母、数字、下划线或短横线"
+            }
             value={formData.username}
             onChange={onInputChange}
           />
@@ -77,7 +79,8 @@ export default function AuthFormCard({
             id="auth-password"
             name="password"
             type="password"
-            placeholder="输入密码"
+            placeholder={isLogin ? "输入密码" : "8–128位密码"}
+            autoComplete={isLogin ? "current-password" : "new-password"}
             value={formData.password}
             onChange={onInputChange}
           />

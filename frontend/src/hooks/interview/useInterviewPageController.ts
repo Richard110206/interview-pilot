@@ -54,6 +54,7 @@ export function useInterviewPageController() {
         sessionFlow.isReady && Boolean(sessionFlow.currentQuestionNumber),
       isSubmitting: sessionFlow.isInterviewSubmitting || project.isBusy,
       handleSend: handleConversationSend,
+      submitVoiceAnswer: (answer: string) => sessionFlow.submitAnswer(answer, true),
     },
     project: { data: project.project, isBusy: project.isBusy },
     interview: {

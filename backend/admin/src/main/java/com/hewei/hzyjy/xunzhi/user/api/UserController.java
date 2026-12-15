@@ -78,12 +78,14 @@ public class UserController {
     }
 
     @GetMapping("/{username}")
-    public Result<UserRespDTO> getUserByUsername(@PathVariable("username") String username) {
+    public Result<UserRespDTO> getUserByUsername(@PathVariable("username") String username,@CurrentUser String currentUsername) {
+        requireSelfOrAdmin(username,currentUsername);
         return Results.success(userService.getUserByUsername(username));
     }
 
     @GetMapping("/actual/{username}")
-    public Result<UserActualRespDTO> getActualUserByUsername(@PathVariable("username") String username) {
+    public Result<UserActualRespDTO> getActualUserByUsername(@PathVariable("username") String username,@CurrentUser String currentUsername) {
+        requireSelfOrAdmin(username,currentUsername);
         return Results.success(BeanUtil.toBean(userService.getUserByUsername(username), UserActualRespDTO.class));
     }
 
@@ -156,7 +158,12 @@ public class UserController {
     }
 
     @GetMapping("/page")
+    @SaCheckRole("admin")
     public Result<IPage<UserPageRespDTO>> pageUsers(UserPageReqDTO requestParam) {
         return Results.success(userService.pageUsers(requestParam));
+    }
+    private void requireSelfOrAdmin(String target,String current) {
+        if(!java.util.Objects.equals(target,current) && !permissionService.isAdmin(current))
+            throw new com.hewei.hzyjy.xunzhi.common.convention.exception.ClientException("无权读取其他用户资料");
     }
 }

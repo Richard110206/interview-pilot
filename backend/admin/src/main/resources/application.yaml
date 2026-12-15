@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: xunzhi-agent-admin
+  autoconfigure:
+    # Neo4j 驱动由 KnowledgeGraphService 按配置懒创建（未启用图谱的环境不得因缺 Neo4j 而启动失败/健康检查 DOWN）
+    exclude: org.springframework.boot.autoconfigure.neo4j.Neo4jAutoConfiguration
   config:
     import: optional:classpath:interview-followup-rule.yaml
   profiles:
@@ -151,6 +154,12 @@ xunzhi-agent:
       max-file-size-mb: ${XUNZHI_KNOWLEDGE_MAX_FILE_MB:50}
       top-k: ${XUNZHI_KNOWLEDGE_RAG_TOP_K:5}
       min-score: ${XUNZHI_KNOWLEDGE_RAG_MIN_SCORE:0.3}
+  knowledge-graph:
+    enabled: ${XUNZHI_KNOWLEDGE_GRAPH_ENABLED:false}
+    uri: ${XUNZHI_KNOWLEDGE_GRAPH_URI:bolt://127.0.0.1:17687}
+    username: ${XUNZHI_KNOWLEDGE_GRAPH_USERNAME:neo4j}
+    password: ${NEO4J_PASSWORD:}
+    database: ${XUNZHI_KNOWLEDGE_GRAPH_DATABASE:neo4j}
   flow-limit:
     enable: true
     time-window-seconds: 1

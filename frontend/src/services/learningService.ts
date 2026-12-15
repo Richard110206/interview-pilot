@@ -86,7 +86,16 @@ export type SessionComparison = {
   dimensions: Dimension[];
 };
 const root = "/xunzhi/v1/interview";
+export type CoachDiagram = { title: string; nodes: { id: string; label: string }[]; edges: { from: string; to: string; label?: string }[] };
+export type CoachGuide = { reply: string; outline: string[]; referenceAnswer: string; spokenAnswer: string; followUpQuestions: string[]; sourceIds: string[]; sources: Source[]; hasCode: boolean; diagram?: CoachDiagram };
+export type CoachConversation = { guide: CoachGuide; messages: { role: string; content: string }[]; updatedAt: number };
 export const learningService = {
+  summary: () => service.get<Record<string, number>>(`${root}/learning/summary`),
+  coach: (id: string) => service.get<CoachConversation | null>(`${root}/learning/items/${encodeURIComponent(id)}/coach`),
+  askCoach: (id: string, message: string, requestId: string) => service.post<CoachConversation>(`${root}/learning/items/${encodeURIComponent(id)}/coach`, { message, requestId }, { timeout: 100000 }),
+  coachProject: (id: string) => service.get<import("./interviewProjectService").ProjectImport | null>(`${root}/learning/items/${encodeURIComponent(id)}/coach/project`),
+  attachRepository: (id: string, message: string) => service.post<import("./interviewProjectService").ProjectImport>(`${root}/learning/items/${encodeURIComponent(id)}/coach/project`, { message }, { timeout: 120000 }),
+  attachZip: (id: string, file: File) => { const body = new FormData(); body.append("file", file); return service.post<import("./interviewProjectService").ProjectImport>(`${root}/learning/items/${encodeURIComponent(id)}/coach/project/zip`, body, { timeout: 120000 }); },
   insights: (id: string) =>
     service.get<Insights>(
       `${root}/sessions/${encodeURIComponent(id)}/insights`,

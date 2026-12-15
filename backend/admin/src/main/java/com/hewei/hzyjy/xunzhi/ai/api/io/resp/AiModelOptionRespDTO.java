@@ -28,4 +28,6 @@ public class AiModelOptionRespDTO {
      * AI类型
      */
     private Integer aiType;
+    private String modelType;
+    private String modelName;
 }

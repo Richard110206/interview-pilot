@@ -7,6 +7,10 @@ import lombok.Data;
  */
 @Data
 public class InterviewAnswerRespDTO {
+    /** True when recognition was not an answer; no score or turn was committed. */
+    private Boolean retainedQuestion;
+    /** Short conversational acknowledgment, followed by the current/next question. */
+    private String spokenReply;
     
     /**
      * 题号

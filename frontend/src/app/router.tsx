@@ -2,6 +2,7 @@ import { Suspense, lazy, type ReactNode } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
+import AdminGuard from "@/components/auth/AdminGuard";
 import AppLayout from "@/layouts/AppLayout";
 import { ROUTES } from "@/lib/constants";
 
@@ -96,7 +97,11 @@ export const appRoutes: RouteObject[] = [
           },
           {
             path: ROUTES.questionBankManage,
-            element: withRouteSuspense(<QuestionBankManagePage />),
+            element: withRouteSuspense(
+              <AdminGuard>
+                <QuestionBankManagePage />
+              </AdminGuard>,
+            ),
           },
           {
             path: ROUTES.knowledge,

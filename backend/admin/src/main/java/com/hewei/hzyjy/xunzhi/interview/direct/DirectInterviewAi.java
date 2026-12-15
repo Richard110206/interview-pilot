@@ -44,6 +44,8 @@ public class DirectInterviewAi {
     private com.hewei.hzyjy.xunzhi.interview.learning.InterviewLearningStore learningStore;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.hewei.hzyjy.xunzhi.interview.project.InterviewProjectStore projects;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.hewei.hzyjy.xunzhi.interview.dao.repository.InterviewSessionRepository knowledgeSessionRepository;
     private static class RetrievalContext {
         List<QuestionBankRagService.QuestionBankHit> bank=List.of();
         List<KnowledgeRagService.KnowledgeHit> knowledge=List.of();
@@ -252,7 +254,7 @@ public class DirectInterviewAi {
                     + "\"missing_points\":[\"缺漏点\"],\"follow_up_needed\":true,\"follow_up_question\":\"追问\"}。"
                     + "另必须返回 dimensions 对象，四项整数 accuracy（技术准确性40%）、completeness（要点完整性30%）、reasoning（分析与取舍20%）、expression（表达清晰度10%）。"
                     + "每项0-100：0-20为未答/明显错误，21-59为关键错误或大量缺漏，60-74为基础正确仍有缺漏，75-89为正确具体，90-100为完整且论据充分。不要凭答案长度加减分。"
-                    + "返回 relevance 为 on_topic 或 off_topic；跑题时四维均不得高于20。score将由服务端按四维加权计算，给出与本题参考要点一致的具体反馈。"
+                    + "返回 relevance 为 on_topic、off_topic 或 noise。只有完全无关的话才判off_topic；语气词、疑似环境人声或无法理解的识别片段判noise。技术回答错误、简短或不完整但与题目有关仍判on_topic，不能用低分替代相关性判断。跑题时四维均不得高于20。必须另返回 spoken_reaction：对候选人实际表达的一个具体点做一句自然回应，最多60字，指出可继续展开处或温和纠正，不能虚假肯定、报分、泄露标准答案或在这里提出下一道问题。score将由服务端按四维加权计算，给出与本题参考要点一致的具体反馈。"
                     + "feedback 最多240字，missing_points 最多4条。score 是 0 到 100 的整数；不追问时 follow_up_question 为空且 missing_points 可为空数组。";
         }
         return common + "根据 context 中的当前问题、回答、简历摘要与已有追问次数生成一个简洁追问，"
@@ -298,7 +300,8 @@ public class DirectInterviewAi {
                 throw new ClientException("DeepSeek 出题结果字段不完整，请重新上传简历重试");
             }
         } else if (role.getId().equals(-102L)) {
-            if (!validScore(result.get("score")) || com.hewei.hzyjy.xunzhi.interview.learning.InterviewRubric.dimensions(result).size()!=4 || !(result.get("feedback") instanceof String)
+            if (!java.util.Set.of("on_topic", "off_topic", "noise").contains(result.getString("relevance") == null ? "" : result.getString("relevance"))
+                    || !validScore(result.get("score")) || com.hewei.hzyjy.xunzhi.interview.learning.InterviewRubric.dimensions(result).size()!=4 || !(result.get("feedback") instanceof String)
                     || !(result.get("missing_points") instanceof List<?>)
                     || !(result.get("follow_up_needed") instanceof Boolean)
                     || !(result.get("follow_up_question") instanceof String)
@@ -374,7 +377,9 @@ public class DirectInterviewAi {
         var span = traceStart(sessionId, "retrieval", "补充知识要点", "知识文档向量检索");
         List<KnowledgeRagService.KnowledgeHit> hits;
         try {
-            hits = knowledgeRag.searchKnowledge(queryText, 0);
+            Long owner=knowledgeSessionRepository==null||sessionId==null?null:knowledgeSessionRepository
+                    .findBySessionIdAndDelFlag(sessionId,0).map(s->s.getUserId()).orElse(null);
+            hits = owner==null?knowledgeRag.searchKnowledge(queryText,0):knowledgeRag.searchForUser(queryText,0,owner,null);
             retrieval.knowledge=hits;
             traceEnd(span, "COMPLETED", hits.size(), hits.stream().map(hit -> "文档 #" + hit.documentId()).distinct().toList(), hits.isEmpty() ? "未召回匹配片段" : "已找到可参考的知识片段");
         } catch (Exception e) {

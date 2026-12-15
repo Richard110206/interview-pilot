@@ -105,8 +105,23 @@ public class InterviewLearningService {
         Criteria c=Criteria.where("userId").is(userId);
         if("favorite".equals(filter))c=c.and("favorite").is(true);
         else if("wrong".equals(filter))c=c.and("latestScore").lt(60).ne(null);
-        else if("weak".equals(filter))c=c.and("latestScore").lt(75).ne(null);
+        else if("weak".equals(filter))c=c.and("latestScore").gte(60).lt(75);
+        else if("mastered".equals(filter))c=c.and("latestScore").gte(75);
+        else if("unanswered".equals(filter))c=c.and("latestScore").is(null);
         return mongo.find(Query.query(c).with(Sort.by(Sort.Direction.DESC,"updatedAt")).limit(200),StudyItem.class,"interview_study_item");
+    }
+    public Map<String,Long> summary(Long userId) {
+        var result = new LinkedHashMap<String,Long>();
+        for (String filter : List.of("all","wrong","weak","mastered","unanswered","favorite")) {
+            Criteria c=Criteria.where("userId").is(userId);
+            if(filter.equals("wrong"))c=c.and("latestScore").lt(60).ne(null);
+            if(filter.equals("weak"))c=c.and("latestScore").gte(60).lt(75);
+            if(filter.equals("mastered"))c=c.and("latestScore").gte(75);
+            if(filter.equals("unanswered"))c=c.and("latestScore").is(null);
+            if(filter.equals("favorite"))c=c.and("favorite").is(true);
+            result.put(filter,mongo.count(Query.query(c),"interview_study_item"));
+        }
+        return result;
     }
     public StudyItem favorite(String id,Long userId,boolean favorite) {
         ownedItem(id,userId);mongo.updateFirst(Query.query(Criteria.where("_id").is(id).and("userId").is(userId)),new Update().set("favorite",favorite),StudyItem.class,"interview_study_item");return ownedItem(id,userId);

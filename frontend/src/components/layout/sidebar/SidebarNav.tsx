@@ -1,11 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import {
-  BookMarked,
-  LibraryBig,
-  MessageSquare,
-  Video,
-  NotebookPen,
-} from "lucide-react";
+import { LibraryBig, MessageSquare, Video, NotebookPen } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -36,28 +30,25 @@ const NAV_ITEMS = [
     detail: "梳理原理与项目思路",
   },
   {
-    path: ROUTES.questionBank,
-    icon: LibraryBig,
-    label: "题库",
-    group: "准备资料",
-    detail: "按岗位找到练习方向",
-  },
-  {
     path: ROUTES.knowledge,
-    icon: BookMarked,
-    label: "知识库",
+    icon: LibraryBig,
+    label: "题库与知识库",
     group: "准备资料",
-    detail: "在资料中找到依据",
+    detail: "题目解答与学习资料",
   },
 ];
 
 export default function SidebarNav({ isCollapsed }: SidebarNavProps) {
   const location = useLocation();
   const isActive = (path: string) =>
-    path === ROUTES.chat
-      ? location.pathname === ROUTES.chat ||
-        location.pathname.startsWith(`${ROUTES.chat}/`)
-      : location.pathname === path || location.pathname.startsWith(`${path}/`);
+    path === ROUTES.knowledge
+      ? location.pathname === ROUTES.knowledge ||
+        location.pathname.startsWith(ROUTES.questionBank)
+      : path === ROUTES.chat
+        ? location.pathname === ROUTES.chat ||
+          location.pathname.startsWith(`${ROUTES.chat}/`)
+        : location.pathname === path ||
+          location.pathname.startsWith(`${path}/`);
 
   return (
     <nav className="workspace-nav px-3" aria-label="主导航">

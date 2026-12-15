@@ -21,10 +21,10 @@ type InterviewIntroCopy = {
 
 const INTRO_COPY_BY_LOCALE: Record<InterviewIntroLocale, InterviewIntroCopy> = {
   "zh-CN": {
-    badge: "AI 面试评估",
+    badge: "计算机技术岗模拟面试",
     title: "从项目聊起，把技术问深一层",
     description:
-      "上传你的简历，围绕实际经历穿插技术八股与场景追问。结束后回看逐题评分，找到下一次值得练的地方。",
+      "面向计算机技术岗。上传简历或提供公开项目源码，练习技术原理、代码实现和场景取舍，再根据逐题反馈复习。",
     continueButton: "继续上次面试",
     startButton: "进入面试室",
     reviewButton: "先复习题库",
@@ -57,7 +57,7 @@ const INTRO_COPY_BY_LOCALE: Record<InterviewIntroLocale, InterviewIntroCopy> = {
     ],
   },
   "en-US": {
-    badge: "AI interview evaluation",
+    badge: "Technical interview practice",
     title: "Review your interview performance with a clean, guided flow",
     description:
       "Start from resume analysis, continue with question-by-question practice, and finish with a report that keeps your session state isolated and recoverable.",

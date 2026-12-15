@@ -16,6 +16,8 @@ public class SaTokenAuthInterceptorConfig implements WebMvcConfigurer {
                 .match("/api/xunzhi/v1/**")
                 .notMatch("/api/xunzhi/v1/users/login")
                 .notMatch("/api/xunzhi/v1/users/register")
+                // Upgrade uses a 30-second single-use ticket issued by an authenticated owned-session endpoint.
+                .notMatch("/api/xunzhi/v1/interview/voice")
                 .notMatch("/api/xunzhi/v1/users/has-username")
                 .notMatch(("/api/xunzhi/v1/users/check-login"))
                 .notMatch("/api/xunzhi/v1/ai/doubao/**")

@@ -22,17 +22,7 @@ export default function InterviewNextActionsCard({
 
   return (
     <Card className="report-next-actions border-border p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-foreground">下一步建议</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            把本场面试的反馈沉淀成可执行动作，下一次练习直接照着优化。
-          </p>
-        </div>
-        <div className="shrink-0 whitespace-nowrap rounded-md bg-indigo-50 px-3 py-1 text-[11px] font-medium text-foreground">
-          行动建议
-        </div>
-      </div>
+      <h2 className="report-section-title">下一步练习</h2>
 
       <div className="report-action-list mt-5">
         {isRecordLoading && (
@@ -63,7 +53,7 @@ export default function InterviewNextActionsCard({
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                   {index + 1}
                 </div>
-                <p className="text-sm leading-6 text-foreground/85">{item}</p>
+                <p className="text-base leading-7 text-foreground">{item}</p>
               </motion.div>
             ))
           : null}

@@ -189,6 +189,8 @@ export interface EvaluateInterviewDemeanorParams {
 }
 
 export interface AnswerInterviewQuestionResult {
+  retainedQuestion?: boolean;
+  spokenReply?: string;
   questionNumber?: string;
   questionContent?: string;
   score?: number;

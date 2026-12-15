@@ -14,11 +14,14 @@ vi.mock("@/services/learningService", () => ({
     attempts: vi.fn().mockResolvedValue([]),
     submit: vi.fn(),
     favorite: vi.fn(),
+    coach: vi.fn().mockResolvedValue(null),
+    coachProject: vi.fn().mockResolvedValue(null),
   },
 }));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 const item: StudyItem = {
   id: "one",
@@ -36,6 +39,7 @@ const item: StudyItem = {
 };
 describe("PracticeWorkspace", () => {
   it("keeps the request identity when retrying a failed answer", async () => {
+    vi.stubGlobal("crypto", {});
     const submit = vi.mocked(learningService.submit);
     submit
       .mockRejectedValueOnce(new Error("网络暂不可用"))
@@ -74,6 +78,7 @@ describe("PracticeWorkspace", () => {
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
     expect(submit.mock.calls[0][2]).toBe(submit.mock.calls[1][2]);
     await screen.findByText("基础正确");
+    expect(screen.getByText("已掌握").getAttribute("data-tone")).toBe("mastered");
     fireEvent.change(screen.getByLabelText("这一次，你会怎样回答？"), {
       target: { value: "新的回答" },
     });

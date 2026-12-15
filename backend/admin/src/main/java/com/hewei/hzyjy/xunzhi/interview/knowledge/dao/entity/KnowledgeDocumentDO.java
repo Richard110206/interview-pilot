@@ -57,4 +57,20 @@ public class KnowledgeDocumentDO {
     private Date updateTime;
 
     private Integer delFlag;
+    private Long ownerId;
+    private Long libraryId;
+    private String visibility;
+    private String reviewStatus;
+    private String reviewNote;
+    private Long reviewedBy;
+    private Date reviewedAt;
+    private Date submittedAt;
+    private Long publicDocumentId;
+    private Long sourceDocumentId;
+    private String contentHash;
+    private String activeHash;
+    private String dedupScope;
+    private String cleaningSummary;
+    private String indexStatus;
+    private Integer version;
 }

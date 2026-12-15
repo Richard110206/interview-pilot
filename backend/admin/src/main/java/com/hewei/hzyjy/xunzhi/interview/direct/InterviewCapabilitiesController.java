@@ -11,10 +11,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class InterviewCapabilitiesController {
     private final DirectInterviewProperties properties;
+    private final com.hewei.hzyjy.xunzhi.interview.voice.InterviewVoiceProperties voice;
 
     @GetMapping("/api/xunzhi/v1/interview/capabilities")
     public Result<Map<String, Object>> capabilities() {
         return Results.success(Map.of("provider", properties.getProvider(), "textSupported", true,
-                "voiceSupported", !properties.isEnabled(), "demeanorSupported", !properties.isEnabled()));
+                "voiceSupported", !properties.isEnabled(), "realtimeVoiceSupported", voice.available(),
+                "demeanorSupported", !properties.isEnabled()));
     }
 }

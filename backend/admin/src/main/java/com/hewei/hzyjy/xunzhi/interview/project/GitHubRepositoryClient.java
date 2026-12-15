@@ -109,6 +109,34 @@ public class GitHubRepositoryClient {
                 .replaceAll("(?im)^([^\\r\\n]*(?:password|passwd|api[_-]?key|access[_-]?token|client[_-]?secret|authorization)[\"']?\\s*[=:][^\\r\\n]*)$", "[已隐藏可能包含凭据的行]");
     }
     static List<CodeFile> readArchive(byte[] archive,String scope,boolean singleFile) throws IOException {
+        return readArchive(archive, scope, singleFile, true);
+    }
+    public Snapshot uploadedSnapshot(byte[] archive, String name) throws Exception {
+        if (archive.length == 0 || archive.length > 10 * 1024 * 1024) throw new ClientException("源码 ZIP 需在 10MB 以内");
+        Set<String> roots = new HashSet<>(); boolean rootFile = false;
+        try (var zip = new ZipInputStream(new ByteArrayInputStream(archive))) {
+            ZipEntry entry; int count = 0; long expanded = 0; byte[] buffer = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                if (++count > 10000) throw new ClientException("源码文件过多，请只上传负责的模块");
+                String path = entry.getName(); int slash = path.indexOf('/');
+                if (slash < 0 && !entry.isDirectory()) rootFile = true;
+                if (slash > 0) roots.add(path.substring(0, slash));
+                int n; while ((n = zip.read(buffer)) != -1) {
+                    expanded += n; if (expanded > 80L * 1024 * 1024) throw new ClientException("源码展开后过大，请只上传负责的模块");
+                }
+            }
+        }
+        var files = readArchive(archive, "", false, !rootFile && roots.size() == 1);
+        files.sort(Comparator.comparingInt((CodeFile f) -> priority(f.path())).thenComparing(CodeFile::path));
+        var selected = new ArrayList<CodeFile>(); int chars = 0;
+        for (var file : files) if (selected.size() < 120 && chars + file.content().length() <= 2_000_000) {
+            selected.add(file); chars += file.content().length();
+        }
+        if (selected.isEmpty()) throw new ClientException("ZIP 中未找到可读取的源码，请上传源码目录而不是编译产物");
+        String hash = HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(archive));
+        return new Snapshot("", hash, "用户上传的源码 ZIP", "", name, List.copyOf(selected), files.size(), files.size() - selected.size());
+    }
+    private static List<CodeFile> readArchive(byte[] archive,String scope,boolean singleFile,boolean stripRoot) throws IOException {
         List<CodeFile> files=new ArrayList<>();long expanded=0;int entries=0;
         try(var zip=new ZipInputStream(new ByteArrayInputStream(archive))) {
             ZipEntry entry;byte[] buffer=new byte[8192];
@@ -116,7 +144,7 @@ public class GitHubRepositoryClient {
                 if(++entries>10000)throw new ClientException("仓库文件过多，请改用具体模块目录链接");
                 String full=entry.getName();
                 if(full.startsWith("/")||full.indexOf('\\')>=0||Arrays.asList(full.split("/")).contains(".."))throw new ClientException("源码归档包含不安全路径");
-                int slash=full.indexOf('/');String path=slash<0?"":full.substring(slash+1);
+                int slash=full.indexOf('/');String path=stripRoot?(slash<0?"":full.substring(slash+1)):full;
                 boolean inScope=scope.isEmpty()||(singleFile?path.equals(scope):path.startsWith(scope+"/"));
                 boolean keep=!entry.isDirectory() && inScope && eligible(path);
                 var bytes=new ByteArrayOutputStream();int length=0,n;

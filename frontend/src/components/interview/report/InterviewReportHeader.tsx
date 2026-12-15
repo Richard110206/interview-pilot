@@ -1,21 +1,21 @@
 import { Link } from "react-router-dom";
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants";
 
-export default function InterviewReportHeader() {
+export default function InterviewReportHeader({ interviewDirection }: { interviewDirection: string | null }) {
   return (
-    <div className="page-heading flex flex-wrap items-center justify-between gap-4">
+    <header className="report-heading">
       <div>
-        <h1 className="app-title">面试表现报告</h1>
-        <p className="text-sm text-muted-foreground">
-          综合评估 · 结果可用于后续训练
-        </p>
+        <h1>面试表现报告</h1>
+        {interviewDirection && <p>面试方向：{interviewDirection}</p>}
       </div>
-      <div className="flex gap-2">
-        <Button asChild>
-          <Link to={ROUTES.interviewIntro}>重新面试</Link>
-        </Button>
-      </div>
-    </div>
+      <Button asChild>
+        <Link to={ROUTES.interviewIntro}>
+          <RotateCcw size={16} aria-hidden="true" />
+          重新面试
+        </Link>
+      </Button>
+    </header>
   );
 }

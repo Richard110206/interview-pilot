@@ -1,3 +1,4 @@
+import interviewerPortrait from "@/assets/technical-interviewer.webp";
 import { startTransition, useCallback, useMemo, useRef, useState } from "react";
 import { ArrowUp, FileText, MessageSquare, Check } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,11 +15,14 @@ import InterviewSketchpadSheet from "@/components/interview/sketchpad/InterviewS
 import { useInterviewDemeanorPolling } from "@/hooks/interview/camera/useInterviewDemeanorPolling";
 import { useInterviewPageController } from "@/hooks/interview/useInterviewPageController";
 import InterviewExecutionPanel from "@/components/interview/InterviewExecutionPanel";
+import InterviewVoicePanel from "@/components/interview/InterviewVoicePanel";
+import { useRealtimeInterviewVoice } from "@/hooks/interview/useRealtimeInterviewVoice";
 import "./interview-room.css";
 
 export default function InterviewPage() {
   const cameraPreviewRef = useRef<CameraPreviewHandle | null>(null);
   const [isSketchpadOpen, setIsSketchpadOpen] = useState(false);
+  const [mode, setMode] = useState<"voice" | "text">("voice");
   const { chat, interview, resume, camera, project } =
     useInterviewPageController();
   const { data: capabilities } = useQuery({
@@ -27,17 +31,26 @@ export default function InterviewPage() {
       service.get<{
         provider: string;
         voiceSupported: boolean;
+        realtimeVoiceSupported: boolean;
         demeanorSupported: boolean;
       }>("/xunzhi/v1/interview/capabilities"),
     staleTime: 30000,
   });
   const { setInput, isReady, isSubmitting, handleSend, input, messages } = chat;
+  const voice = useRealtimeInterviewVoice({
+    sessionId: interview.sessionId,
+    question: interview.currentQuestionContent,
+    questionKey: `${interview.currentQuestionNumber}:${interview.currentFollowUpCount}:${interview.currentQuestionContent}`,
+    busy: isSubmitting,
+    finished: interview.isFinished,
+    submit: chat.submitVoiceAnswer,
+  });
   const visibleMessages = useMemo(
     () =>
-      capabilities?.voiceSupported === true
+      capabilities?.voiceSupported === true && mode === "text"
         ? messages
         : messages.map((message) => ({ ...message, tts: undefined })),
-    [messages, capabilities?.voiceSupported],
+    [messages, capabilities?.voiceSupported, mode],
   );
   const { setIsPreviewOpen } = resume;
   const captureFrame = useCallback(
@@ -75,7 +88,7 @@ export default function InterviewPage() {
   const canSend = !interview.isFinished && !isSubmitting && !resume.isUploading;
 
   return (
-    <div className="interview-workspace">
+    <div className="interview-workspace" data-voice={isReady && mode === "voice"}>
       <InterviewHeader
         isReady={isReady}
         currentQuestionNumber={interview.currentQuestionNumber}
@@ -104,10 +117,17 @@ export default function InterviewPage() {
               </li>
             ))}
           </ol>
+          {isReady && <div className="room-mode-switch" aria-label="面试方式">
+            <button type="button" aria-pressed={mode === "voice"} onClick={() => setMode("voice")}>实时语音</button>
+            <button type="button" aria-pressed={mode === "text"} onClick={() => { voice.stop(); setMode("text"); }}>文字作答</button>
+          </div>}
           <div className="room-conversation-content">
-            {isReady || interview.isFinished || project.data ? (
+            {isReady && mode === "voice" ? <InterviewVoicePanel voice={voice}
+              available={capabilities?.realtimeVoiceSupported === true}
+              question={interview.currentQuestionContent} busy={isSubmitting} /> : isReady || interview.isFinished || project.data ? (
               <ChatList
                 messages={visibleMessages}
+                assistantAvatarSrc={isReady || interview.isFinished ? interviewerPortrait : undefined}
                 className="h-full px-5 py-8 lg:px-10"
               />
             ) : (
@@ -141,7 +161,7 @@ export default function InterviewPage() {
               </div>
             )}
           </div>
-          <div className="room-composer-area">
+          {(!isReady || mode === "text") && <div className="room-composer-area">
             <div className="room-composer-heading">
               <span>{isReady ? "你的回答" : "告诉我你的项目"}</span>
               <span>
@@ -182,12 +202,9 @@ export default function InterviewPage() {
               }
             />
             <p className="room-footer-note">
-              {capabilities?.provider === "deepseek"
-                ? "当前为文字面试，摄像头仅供预览。"
-                : ""}
               面试反馈供练习参考，请结合实际经历判断。
             </p>
-          </div>
+          </div>}
         </section>
         <aside className="room-preparation" aria-label="面试准备">
           <InterviewExecutionPanel

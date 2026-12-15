@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "management.endpoint.health.probes.enabled=true",
                 "management.health.db.enabled=false",
                 "management.health.mongo.enabled=false",
+                "management.health.neo4j.enabled=false",
                 "management.health.redis.enabled=false",
                 "spring.profiles.include=",
                 "spring.autoconfigure.exclude=cn.dev33.satoken.dao.SaTokenDaoRedisJackson,org.redisson.spring.starter.RedissonAutoConfigurationV2,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration,com.yomahub.liteflow.springboot.config.LiteflowMainAutoConfiguration,com.yomahub.liteflow.springboot.config.LiteflowPropertyAutoConfiguration",

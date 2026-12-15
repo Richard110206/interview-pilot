@@ -169,6 +169,11 @@
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-redis</artifactId>
     </dependency>
+    <!-- 知识图谱：Neo4j 官方 Java 驱动，参数化 Cypher -->
+    <dependency>
+        <groupId>org.neo4j.driver</groupId>
+        <artifactId>neo4j-java-driver</artifactId>
+    </dependency>
 
 
         <!-- Lombok: 生成getter/setter/log等，并作为注解处理器参与编译 -->

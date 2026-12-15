@@ -39,7 +39,12 @@
 
 ## ✨ 功能特性
 
+- **个人知识库与审核共享** — 自建私有库，上传 PDF、TXT 或 Markdown；清洗和正文去重后自用或授权投稿。审核员异人审核、发布独立公共副本，管理员管理角色与公共资料。部署迁移与实测见[个人知识库与审核权限](docs/devlog/个人知识库与审核权限-20261029.md)。
+
 ### 模拟面试
+
+- **可打断实时语音** — 流式 ASR → Java / DeepSeek 面试流程 → CosyVoice 自然人声；说话时持续收音，支持开口打断、实时字幕、重听、麦克风暂停与自动提交。配置及实测边界见 [实时语音面试](docs/devlog/实时语音面试-20261024.md)。
+- **复习回答教练** — 错题、待巩固、已掌握和未答分区；参考答案、面试口述稿、结构图及持续对话。可关联公开 GitHub 或上传源码 ZIP，根据真实代码引用整理回答，详见[复习教练与语音体验](docs/devlog/复习教练与语音体验-20261024.md)。
 
 - **简历驱动混合出题** — 上传 PDF 简历后按「项目深挖 / 八股原理 / 场景应用」三类混合出题，题目与候选人经历深度关联，支持追问深挖。
 - **GitHub 源码面试** — 在面试输入框直接发送公开 GitHub 仓库 / 目录 / 文件链接，系统拉取源码、建立代码块索引并据此出题，报告中的题目来源可跳回 GitHub 原文件原行号。
@@ -66,7 +71,7 @@
 
 ## 📸 界面截图
 
-截图来自 2026 年 12 月的本地开发版，部分功能仍待合入 `main`。
+截图来自 2026 年 12 月的本地实测，使用演示账号和测试资料。
 
 ![映答首页与面试对话预览](docs/screenshots/home.png)
 
@@ -101,6 +106,8 @@
 
 向量 + 图谱扩展保留了向量检索的首位命中率和 MRR，同考点 Recall@8 从 49.20% 提高到 63.68%（**+14.48 个百分点**）。三路 RRF 的 Hit@5 最高（95.45%），首位命中率为 60.23%。本轮实验选择先做向量检索，再沿知识图谱补充同考点题目。该配置在本地独立检索接口上评测。
 
+评测查询、指标结果和绘图脚本见 [eval](eval)。实验使用的扩充题库与文档语料来自本地数据，默认种子库包含 136 道题。
+
 ![六种检索配置的 Hit@1、Hit@3、Hit@5 分组柱状图](docs/evaluation/ablation-hit.png)
 
 ![六种检索配置的 MRR 与同考点 Recall@8，星纹标出向量加图谱扩展](docs/evaluation/ablation-mrr-recall.png)
@@ -115,7 +122,7 @@ Neo4j Browser 实拍展示了题目和知识文档片段如何通过同一知识
 |---|---|
 | 后端 | Java 17 · Spring Boot 3.4 · Spring AI 1.0 · LangChain4j 1.14 · MyBatis-Plus · Sa-Token · LiteFlow |
 | 前端 | React 19 · TypeScript 5.9 · Vite 7 · Tailwind CSS · shadcn/ui · Recharts |
-| 存储 | MySQL 8.4（业务与题库） · MongoDB 7（会话 / 消息 / 学习轨迹） · Redis Stack 7.2（缓存 + RediSearch 向量检索） |
+| 存储 | MySQL 8.4（业务与题库） · MongoDB 7（会话与学习轨迹） · Redis Stack 7.2（缓存与向量检索） · Neo4j 5.26（知识图谱） |
 | 模型 | DeepSeek（对话 / 出题 / 评分，OpenAI 兼容） · 通义千问 text-embedding-v3（向量化） · DeepSeek Search / Tavily（联网搜索） |
 | 交付 | Docker Compose 一键起基础设施 · Maven Wrapper · Vitest + Maven Surefire |
 
@@ -146,6 +153,7 @@ mkdir -p .local
 cp deploy/runtime.env.example .local/runtime.env
 #    编辑 .local/runtime.env，填入：
 #    - MYSQL_PASSWORD       本地数据库密码（自定义）
+#    - NEO4J_PASSWORD       本地图数据库密码（至少 8 个字符）
 #    - SPRING_AI_OPENAI_API_KEY   DeepSeek Key（必需）
 #    - DASHSCOPE_API_KEY    百炼 Key（开启 RAG 必需）
 #    .local/ 已被 .gitignore 排除，密钥不会进入版本库
@@ -157,7 +165,7 @@ cp deploy/runtime.env.example .local/runtime.env
 powershell -ExecutionPolicy Bypass -File scripts/start-dev.ps1
 ```
 
-脚本会依次：启动 MySQL / MongoDB / Redis Stack（首次自动建库建表并导入种子数据）→ 构建并启动后端（:8002）→ 启动前端（:5173）。
+脚本依次启动 MySQL、MongoDB、Redis Stack 和 Neo4j，再启动后端（`:8002`）和前端（`:5173`）。MySQL 首次启动时会初始化结构和种子数据，已有数据库按[知识库迁移说明](docs/devlog/个人知识库与审核权限-20261029.md)更新。
 
 **方式二：macOS / Linux 手动启动**
 
@@ -183,10 +191,10 @@ cd frontend && npm install && npm run dev
 ### 复现验证清单
 
 1. 登录后进入「AI 对话」，选择模型发送消息，确认 SSE 流式回复；
-2. 「题库」页切换岗位标签、输入语义查询（如「HashMap 红黑树」），确认检索结果；
-3. 「知识库」上传一份 PDF，等待切块与向量化完成；
+2. 在「题库与知识库」的「面试题卡」页切换岗位标签，尝试用「智能找题」检索「HashMap 红黑树」；
+3. 在「知识资料」新建个人知识库并上传一份 PDF，等待切块与向量化完成；
 4. 「开始面试」上传简历 PDF，确认三道混合题型均带来源标注，作答后获得四维评分；
-5. 结束面试后查看报告：逐题来源、雷达图、错题标记与「我的练习」入口。
+5. 结束面试后查看四维评分、逐题来源和「我的练习」入口。
 
 ### 常见问题
 
@@ -231,15 +239,16 @@ interview-pilot/
 ├── deploy/           # Docker Compose 与 runtime.env 模板
 ├── scripts/          # 一键启动脚本
 ├── design/           # 品牌资产与生成提示词
+├── eval/             # 检索评测集、脚本与结果
 └── docs/             # 截图、开发日志、来源快照元数据
 ```
 
 ## ⚠️ 已知限制
 
-- 语音面试与表情分析沿用上游云端链路，需自备讯飞 / 星辰凭据，默认关闭；
+- 实时语音需要有对应模型调用权限和额度的百炼密钥；ASR、TTS 流式传输，DeepSeek 评分与追问仍等待结构化结果，本机一次实测提交到追问约 5.8 秒；摄像头目前仍为预览，表情分析尚未接通；
 - PDF 简历与知识文档需含可提取文本（扫描件不支持 OCR）；
-- 用户密码当前为明文存储（继承自上游），部署生产环境前必须改造；
-- 试卷来源 `source_ids` 以直连模型输出为准，尚未完整持久化到全部报告视图。
+- 新密码使用 PBKDF2-HMAC-SHA256 存储，存量旧密码在用户成功登录时升级为哈希；
+- 题目来源按实际召回 ID 保存快照并在报告与复习中展示；历史缺失引用或本轮未引用资料的生成题明确显示来源缺失状态。
 
 ## 🙏 致谢与许可
 

@@ -134,13 +134,29 @@ const parseAiStreamChunk = (raw: string): StreamParseResult => {
 };
 
 export const aiService = {
-  getAiProperties: (params?: GetAiPropertiesParams) => {
-    return service.get<AiPropertiesPageResult>("/xunzhi/v1/ai-properties", {
-      params: {
-        ...params,
-        size: 100,
-      },
-    });
+  getAiProperties: async (
+    params?: GetAiPropertiesParams,
+  ): Promise<AiPropertiesPageResult> => {
+    const options = await service.get<
+      Array<{
+        id: number;
+        aiName: string;
+        modelType: string;
+        modelName?: string;
+      }>
+    >("/xunzhi/v1/ai-properties/options", { params });
+    const records = options.map((model) => ({
+      ...model,
+      aiType: model.modelType,
+      isEnabled: 1 as const,
+    }));
+    return {
+      records,
+      total: records.length,
+      current: 1,
+      pages: 1,
+      size: records.length,
+    };
   },
 
   getConversations: (params?: GetConversationsParams) => {

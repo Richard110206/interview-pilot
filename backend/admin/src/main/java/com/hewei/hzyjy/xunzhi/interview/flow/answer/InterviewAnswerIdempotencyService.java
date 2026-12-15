@@ -69,6 +69,12 @@ public class InterviewAnswerIdempotencyService {
         stringRedisTemplate.delete(processingKey(sessionId, requestId));
     }
 
+    public InterviewAnswerRespDTO replay(String sessionId, String requestId) {
+        if (StrUtil.isBlank(sessionId) || StrUtil.isBlank(requestId) || requestId.length() > 128) return null;
+        String payload = stringRedisTemplate.opsForValue().get(replayKey(sessionId, requestId));
+        return payload == null ? null : safeParseReplay(payload);
+    }
+
     private InterviewAnswerRespDTO safeParseReplay(String payload) {
         try {
             return JSON.parseObject(payload, InterviewAnswerRespDTO.class);

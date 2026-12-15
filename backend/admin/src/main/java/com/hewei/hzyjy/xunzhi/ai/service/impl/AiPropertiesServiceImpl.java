@@ -39,6 +39,8 @@ public class AiPropertiesServiceImpl extends ServiceImpl<AiPropertiesMapper, AiP
                         .id(prop.getId())
                         .aiName(prop.getAiName())
                         .aiType(AiPropritiesType.getByType(prop.getAiType()).getCode())
+                        .modelType(prop.getAiType())
+                        .modelName(prop.getModelName())
                         .build())
                 .collect(Collectors.toList());
     }

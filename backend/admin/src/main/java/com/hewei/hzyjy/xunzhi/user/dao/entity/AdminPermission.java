@@ -33,6 +33,7 @@ public class AdminPermission {
      * 是否管理员 0：普通用户 1：管理员
      */
     private Integer isAdmin;
+    private Integer isReviewer;
 
     /**
      * 创建时间

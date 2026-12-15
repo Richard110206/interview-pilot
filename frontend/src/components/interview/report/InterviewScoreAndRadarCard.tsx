@@ -1,19 +1,17 @@
-import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import InterviewRadarChart from "@/components/interview/report/InterviewRadarChart";
 import type { RadarPoint } from "@/components/interview/report/types";
+import type { Insights } from "@/services/learningService";
 
-type InterviewScoreAndRadarCardProps = {
+const abilityPatterns = ["╱", "+", "★", "✦"];
+
+type ScoreCardProps = {
   resumeScore: number | null;
   interviewScore: number | null;
   compositeScore: number | null;
   isCompositeEstimated: boolean;
   radarPoints: RadarPoint[];
+  insights?: Insights;
 };
-
-const formatScore = (value: number | null) =>
-  value === null ? "--" : String(value);
 
 export default function InterviewScoreAndRadarCard({
   resumeScore,
@@ -21,92 +19,73 @@ export default function InterviewScoreAndRadarCard({
   compositeScore,
   isCompositeEstimated,
   radarPoints,
-}: InterviewScoreAndRadarCardProps) {
+  insights,
+}: ScoreCardProps) {
   const scoreCards = [
-    { label: "简历得分", value: resumeScore },
+    { label: "综合评分", value: compositeScore, note: isCompositeEstimated ? "估算值" : null },
     { label: "回答得分", value: interviewScore },
-    { label: "综合评分", value: compositeScore },
+    { label: "简历得分", value: resumeScore },
   ];
+  const mainQuestions = insights?.questions.filter((question) => !question.followUp) ?? [];
+  const dimensions = insights?.dimensions.map(({ label, value, weight }) => ({ label, value, weight }))
+    ?? radarPoints.map(({ label, value }) => ({ label, value, weight: null }));
 
   return (
-    <Card className="report-score-card p-6 border-border">
-      <div className="grid md:grid-cols-3 gap-4">
-        {scoreCards.map((item, index) => (
-          <motion.div
-            key={item.label}
-            className="rounded-lg bg-muted p-4"
-            initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{
-              duration: 0.28,
-              delay: index * 0.06,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            <p className="text-xs text-muted-foreground">{item.label}</p>
-            <p className="text-2xl font-semibold text-foreground">
-              {formatScore(item.value)}
-            </p>
-            {item.label === "综合评分" && isCompositeEstimated ? (
-              <p className="mt-1 text-[10px] text-muted-foreground">估算值</p>
-            ) : null}
-          </motion.div>
-        ))}
-      </div>
-      <Separator className="my-6" />
-      <div className="report-radar-layout grid gap-6 items-center">
-        <div>
-          <p className="text-sm font-medium text-foreground">能力雷达图</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            按已记录的文字评分维度汇总，缺失的历史维度保持为空。
-          </p>
-          <div className="mt-4 space-y-3">
-            {radarPoints.length > 0 ? (
-              radarPoints.map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  className="space-y-1"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.24,
-                    delay: index * 0.05,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{item.label}</span>
-                    <span>{item.value}</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-secondary">
-                    <motion.div
-                      className="h-2 rounded-full bg-data"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${item.value}%` }}
-                      transition={{
-                        duration: 0.45,
-                        delay: index * 0.05 + 0.08,
-                        ease: "easeOut",
-                      }}
-                    />
-                  </div>
-                </motion.div>
-              ))
-            ) : (
-              <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-                暂无雷达维度数据
-              </div>
-            )}
+    <Card className="report-overview">
+      <h2 className="report-section-title">得分与答题概况</h2>
+      <dl className="report-score-strip">
+        {scoreCards.map(({ label, value, note }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value ?? "—"}{value !== null && <small> / 100</small>}</dd>
+            {note && value !== null && <span>{note}</span>}
           </div>
-        </div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          transition={{ duration: 0.32, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <InterviewRadarChart points={radarPoints} />
-        </motion.div>
-      </div>
+        ))}
+      </dl>
+
+      {insights && (
+        <dl className="report-session-stats">
+          <div>
+            <dt>主问题作答</dt>
+            <dd>{insights.primaryCount} / {mainQuestions.length}</dd>
+          </div>
+          <div>
+            <dt>四维评分覆盖</dt>
+            <dd>{insights.dimensionCoverage} / {insights.primaryCount}</dd>
+          </div>
+          <div>
+            <dt>已答追问</dt>
+            <dd>{insights.questions.filter((question) => question.followUp && question.score != null).length}</dd>
+          </div>
+          <div>
+            <dt>有资料引用的主问题</dt>
+            <dd>{mainQuestions.filter((question) => question.sources.length > 0).length}</dd>
+          </div>
+        </dl>
+      )}
+
+      <section className="report-abilities" aria-labelledby="report-abilities-heading">
+        <h3 id="report-abilities-heading">能力维度</h3>
+        {dimensions.length > 0 ? (
+          <dl className="report-ability-list">
+            {dimensions.map(({ label, value, weight }, index) => (
+              <div key={label}>
+                <dt>{label}{weight !== null && <small>权重 {weight}%</small>}</dt>
+                <dd>
+                  <span className="report-ability-track" aria-hidden="true">
+                    <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }}>
+                      {abilityPatterns[index % abilityPatterns.length].repeat(50)}
+                    </span>
+                  </span>
+                  <strong>{value}<small> 分</small></strong>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="report-empty-copy">本场的逐题总分与反馈可在问答回放中查看。</p>
+        )}
+      </section>
     </Card>
   );
 }

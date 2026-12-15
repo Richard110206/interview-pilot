@@ -1,3 +1,4 @@
+import MathMarkdown from "@/components/chat/MathMarkdown";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Bookmark, RotateCcw } from "lucide-react";
@@ -55,7 +56,7 @@ export function SourceViewer({
           <div className="min-w-0 space-y-5 text-sm leading-7">
             <p className="text-xs text-muted-foreground">
               {source.kind === "code"
-                ? `GitHub 源码 · 版本 ${source.commitSha?.slice(0, 12)} · 第${source.lineStart}—${source.lineEnd}行`
+                ? `${source.repositoryUrl ? "GitHub 源码" : "上传源码"} · 版本 ${source.commitSha?.slice(0, 12)} · 第${source.lineStart}—${source.lineEnd}行`
                 : source.kind === "knowledge"
                   ? `知识片段 #${source.id} · ${source.pageStart ? `PDF 第 ${source.pageStart}${source.pageEnd && source.pageEnd !== source.pageStart ? `—${source.pageEnd}` : ""} 页` : "页码未记录"}`
                   : `题库 #${source.id}`}
@@ -63,7 +64,7 @@ export function SourceViewer({
             <section>
               <h3 className="mb-2 font-semibold">
                 {source.kind === "code"
-                  ? "出题时引用的代码快照"
+                  ? "实际引用的代码快照"
                   : source.kind === "knowledge"
                     ? "引用的知识片段"
                     : "原题"}
@@ -83,7 +84,7 @@ export function SourceViewer({
                   </code>
                 </pre>
               ) : (
-                <p className="whitespace-pre-wrap">{source.content}</p>
+                <MathMarkdown content={source.content} />
               )}
             </section>
             {source.kind === "code" &&
@@ -100,13 +101,13 @@ export function SourceViewer({
             {source.referenceAnswer && (
               <section>
                 <h3 className="mb-2 font-semibold">参考答案</h3>
-                <p className="whitespace-pre-wrap">{source.referenceAnswer}</p>
+                <MathMarkdown content={source.referenceAnswer} emphasizeLead />
               </section>
             )}
             {source.scoringPoints && (
               <section>
                 <h3 className="mb-2 font-semibold">评分要点</h3>
-                <p className="whitespace-pre-wrap">{points}</p>
+                <MathMarkdown content={points} emphasizeLead />
               </section>
             )}
             <p className="border-t pt-4 text-xs text-muted-foreground">
@@ -149,10 +150,7 @@ export default function InterviewSourcesPanel({
     >
       <div className="library-section-heading">
         <div>
-          <h2 id="report-sources-heading">从这道题，回到它的依据</h2>
-          <p className="mt-2 text-xs text-muted-foreground">
-            保存出题时实际引用的资料；生成题和历史缺失来源会明确标记。
-          </p>
+          <h2 id="report-sources-heading">题目引用与再练习</h2>
         </div>
         <Button asChild variant="outline">
           <Link to={ROUTES.learning}>我的练习</Link>

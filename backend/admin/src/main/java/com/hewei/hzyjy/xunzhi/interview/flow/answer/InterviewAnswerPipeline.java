@@ -86,6 +86,9 @@ public class InterviewAnswerPipeline {
             if (!stepEvaluateAndScore(ctx)) {
                 return ctx.response;
             }
+            if (Boolean.TRUE.equals(ctx.response.getRetainedQuestion())) {
+                return finishAndReturn(ctx, false);
+            }
             // 8) 推进 flow、提交分数并组装下一题/结束态响应。
             if (!stepAdvanceFlowAndAssemble(ctx)) {
                 return ctx.response;
@@ -284,7 +287,22 @@ public class InterviewAnswerPipeline {
     }
 
     private boolean stepEvaluateAndScore(InterviewAnswerPipelineContext ctx) {
+        InterviewFlowState originalFlow = snapshotFlowState(interviewFlowStateMachine.current(ctx.sessionId));
         interviewFlowStateMachine.moveToEvaluating(ctx.sessionId);
+
+        if (InterviewConversationPolicy.isSkip(ctx.requestParam.getAnswerContent())) {
+            ctx.score = 0;
+            ctx.followUpNeeded = false;
+            ctx.missingPoints = java.util.Collections.emptyList();
+            ctx.totalScore = interviewQuestionCacheService.getSessionTotalScore(ctx.sessionId);
+            ctx.response.withEvaluation(0, "候选人明确表示不会或选择跳过本题。", ctx.totalScore);
+            ctx.response.setSpokenReply("没关系，这道题我们先放一放。");
+            return true;
+        }
+        if (InterviewConversationPolicy.isNoise(ctx.requestParam.getAnswerContent())) {
+            retainCurrentQuestion(ctx, originalFlow);
+            return true;
+        }
 
         AgentPropertiesDO agentProperties = businessAgentResolver.resolveRequired(BusinessAgentScene.INTERVIEW_ANSWER_EVALUATION);
         if (agentProperties == null) {
@@ -314,6 +332,12 @@ public class InterviewAnswerPipeline {
             return false;
         }
 
+        if (InterviewConversationPolicy.retain(ctx.requestParam.getAnswerContent(), evaluationResult)) {
+            retainCurrentQuestion(ctx, originalFlow);
+            return true;
+        }
+        ctx.response.setSpokenReply(InterviewConversationPolicy.reaction(evaluationResult));
+
         Integer score = interviewResponseParser.parseScoreFromResponse(evaluationResult, "score");
         if (score == null) {
             recordAnswerPipelineFailure("evaluation_score_missing");
@@ -329,6 +353,15 @@ public class InterviewAnswerPipeline {
         ctx.totalScore = interviewQuestionCacheService.getSessionTotalScore(ctx.sessionId);
         ctx.response.withEvaluation(score, interviewResponseParser.asString(evaluationResult.get("feedback")), ctx.totalScore);
         return true;
+    }
+
+    private void retainCurrentQuestion(InterviewAnswerPipelineContext ctx, InterviewFlowState originalFlow) {
+        interviewQuestionCacheService.restoreInterviewFlow(ctx.sessionId, originalFlow);
+        ctx.response.setRetainedQuestion(true);
+        ctx.response.setSpokenReply("刚才这段我还没听到和题目相关的回答，我们继续这道题。你可以接着讲；如果暂时没有思路，也可以说跳过。");
+        ctx.response.setTotalScore(interviewQuestionCacheService.getSessionTotalScore(ctx.sessionId));
+        ctx.response.withNextQuestion(ctx.currentQuestionNumber, ctx.currentQuestion,
+                Boolean.TRUE.equals(ctx.currentIsFollowUp), ctx.currentFollowUpCount).success();
     }
 
     private boolean stepAdvanceFlowAndAssemble(InterviewAnswerPipelineContext ctx) {
@@ -357,7 +390,8 @@ public class InterviewAnswerPipeline {
         );
 
         // 2) 按规则优先走追问分支；追问生成失败则自动回落到主问题推进分支。
-        if (needFollowUp && ctx.currentFollowUpCount < resolvedMaxFollowUp) {
+        if (!InterviewConversationPolicy.isSkip(ctx.requestParam.getAnswerContent())
+                && needFollowUp && ctx.currentFollowUpCount < resolvedMaxFollowUp) {
             InterviewFollowUpService.FollowUpQuestionResult followUpQuestionResult = interviewFollowUpService.generateFollowUpQuestion(
                     ctx.sessionId,
                     ctx.requestId,

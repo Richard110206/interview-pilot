@@ -37,7 +37,7 @@ class DirectInterviewAiTest {
     void sendsStructuredRequestWithContextAndRejectsInvalidScoresAndProviderFailures() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         AtomicReference<JSONObject> received = new AtomicReference<>();
-        AtomicReference<String> content = new AtomicReference<>("{\"score\":75,\"dimensions\":{\"accuracy\":75,\"completeness\":75,\"reasoning\":75,\"expression\":75},\"feedback\":\"应补充事务边界\",\"missing_points\":[],\"follow_up_needed\":false,\"follow_up_question\":\"\"}");
+        AtomicReference<String> content = new AtomicReference<>("{\"relevance\":\"on_topic\",\"score\":75,\"dimensions\":{\"accuracy\":75,\"completeness\":75,\"reasoning\":75,\"expression\":75},\"feedback\":\"应补充事务边界\",\"missing_points\":[],\"follow_up_needed\":false,\"follow_up_question\":\"\"}");
         server.createContext("/chat/completions", exchange -> {
             received.set(JSON.parseObject(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
             byte[] response = JSON.toJSONBytes(Map.of("choices", List.of(Map.of("finish_reason", "stop", "message", Map.of("content", content.get())))));
@@ -70,6 +70,14 @@ class DirectInterviewAiTest {
             assertEquals(75, JSON.parseObject(result).getIntValue("score"));
             verify(rag).searchRelated("事务是什么\n回答", 0);
             verify(knowledge).searchKnowledge("事务是什么\n回答", 0);
+            var sessions=mock(com.hewei.hzyjy.xunzhi.interview.dao.repository.InterviewSessionRepository.class);
+            var ownedSession=new com.hewei.hzyjy.xunzhi.interview.dao.entity.InterviewSession();ownedSession.setUserId(7L);
+            when(sessions.findBySessionIdAndDelFlag("scoped-session",0)).thenReturn(java.util.Optional.of(ownedSession));
+            org.springframework.test.util.ReflectionTestUtils.setField(client,"knowledgeSessionRepository",sessions);
+            when(knowledge.searchForUser(anyString(),eq(0),eq(7L),isNull())).thenReturn(List.of());
+            client.complete(role,"回答",null,Map.of("question","事务是什么"),"scoped-session");
+            verify(knowledge).searchForUser("事务是什么\n回答",0,7L,null);
+            org.springframework.test.util.ReflectionTestUtils.setField(client,"knowledgeSessionRepository",null);
             when(rag.searchRelated(any(), anyInt())).thenThrow(new IllegalStateException("unavailable"));
             when(knowledge.searchKnowledge(any(), anyInt())).thenThrow(new IllegalStateException("unavailable"));
             assertEquals(75, JSON.parseObject(client.complete(role, "回答", null,
@@ -77,6 +85,10 @@ class DirectInterviewAiTest {
             assertEquals("json_object", received.get().getJSONObject("response_format").getString("type"));
             assertEquals("disabled", received.get().getJSONObject("thinking").getString("type"));
             assertTrue(received.get().getJSONArray("messages").getJSONObject(1).getString("content").contains("事务是什么"));
+            String valid = content.get();
+            content.set(valid.replace("\"relevance\":\"on_topic\",", ""));
+            assertThrows(ClientException.class, () -> client.complete(role, "回答", null, Map.of()));
+            content.set(valid);
             content.set("{\"score\":101,\"feedback\":\"错误\",\"missing_points\":[],\"follow_up_needed\":false,\"follow_up_question\":\"\"}");
             assertThrows(ClientException.class, () -> client.complete(role, "回答", null, Map.of()));
             model.setApiUrl(model.getApiUrl() + "/fail");

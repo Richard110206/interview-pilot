@@ -23,10 +23,13 @@ public class InterviewLearningController {
     private final MongoTemplate mongo;
     private final InterviewAiInvoker invoker;
     private final DirectInterviewAi direct;
+    private final InterviewReviewCoach review;
     @GetMapping("/sessions/{sessionId}/insights")
     public Result<Map<String,Object>> insights(@PathVariable String sessionId,@CurrentUser UserContext user){return Results.success(learning.report(sessionId,user.getUserId()));}
     @GetMapping("/learning/items")
     public Result<List<StudyItem>> items(@RequestParam(defaultValue="weak") String filter,@CurrentUser UserContext user){return Results.success(learning.items(user.getUserId(),filter));}
+    @GetMapping("/learning/summary")
+    public Result<Map<String,Long>> summary(@CurrentUser UserContext user){return Results.success(learning.summary(user.getUserId()));}
     @GetMapping("/learning/items/{id}")
     public Result<StudyItem> item(@PathVariable String id,@CurrentUser UserContext user){return Results.success(learning.ownedItem(id,user.getUserId()));}
     @GetMapping("/learning/history")
@@ -60,7 +63,7 @@ public class InterviewLearningController {
             var role=direct.binding(BusinessAgentScene.INTERVIEW_ANSWER_EVALUATION);
             if(role==null)throw new ClientException("专项练习需要启用文字评分服务");
             Map<String,Object> params=new LinkedHashMap<>();params.put("question",item.getQuestion());params.put("AGENT_USER_INPUT",request.answer());params.put("resume_context","专项再练习；以题目本身评估，不假设候选人经历");params.put("session_id","practice-"+attemptId);params.put("question_number","1");
-            params.put("source_snapshots",item.getSources()==null?List.of():item.getSources());
+            params.put("source_snapshots",review.assessmentSources(id,user.getUserId()));
             String raw=invoker.callAiSyncWithParameters("practice-"+attemptId,role,params,InterviewAiGuardStage.INTERVIEW_EVALUATION,"practice|"+attemptId+"|"+hash);
             JSONObject result=JSON.parseObject(raw);
             if(InterviewRubric.dimensions(result).size()!=4)throw new ClientException("评分维度不完整，请用同一请求重试");

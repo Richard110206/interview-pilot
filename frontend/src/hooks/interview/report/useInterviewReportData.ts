@@ -46,13 +46,13 @@ export function useInterviewReportData(reportSessionId: string | null) {
           value: d.value,
         })),
         reviewFeedback: {
-          overallComment: measured.primaryCount > 0 ? `本场已作答 ${measured.primaryCount} 道主问题，回答均分 ${measured.interviewScore}。综合分按简历20%与回答80%计算（无简历分时只用回答分）。四维评分记录覆盖 ${measured.dimensionCoverage}/${measured.primaryCount} 道主问题，未包含语音或表情评估。` : "本场尚未提交主问题回答。保留简历评分，不计算回答分和综合分；可以收藏题目，稍后进行专项练习。",
+          overallComment: measured.primaryCount === 0 ? "完成一道主问题，即可生成回答评分与反馈。" : null,
           highlights: measured.dimensions
             .filter((d) => d.value >= 75)
-            .map((d) => `${d.label} ${d.value} 分，可以继续用具体例子巩固。`),
+            .map((d) => `${d.label} ${d.value} 分`),
           improvementTips: measured.questions
             .filter((q) => !q.followUp && q.score != null && q.score < 75)
-            .map((q) => q.feedback || q.question)
+            .flatMap((q) => q.feedback ? [q.feedback] : [])
             .slice(0, 3),
           nextActions: measured.questions
             .filter((q) => !q.followUp && q.score != null && q.score < 75)

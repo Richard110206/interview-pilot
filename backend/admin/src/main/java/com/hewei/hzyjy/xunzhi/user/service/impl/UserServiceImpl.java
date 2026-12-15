@@ -92,6 +92,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserDO> implements 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void register(UserRegisterReqDTO requestParam) {
+        if(requestParam==null || requestParam.getUsername()==null || !requestParam.getUsername().matches("[A-Za-z0-9_-]{3,64}"))
+            throw new ClientException("用户名应为3至64位字母、数字、下划线或短横线");
+        if(requestParam.getPassword()==null || requestParam.getPassword().length()<8 || requestParam.getPassword().length()>128)
+            throw new ClientException("密码应为8至128字符");
         if (!hasUsername(requestParam.getUsername())) {
             throw new ClientException(USER_NAME_EXIST);
         }
@@ -100,7 +104,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserDO> implements 
             throw new ClientException(USER_NAME_EXIST);
         }
         try {
-            int inserted = baseMapper.insert(BeanUtil.toBean(requestParam, UserDO.class));
+            UserDO created=BeanUtil.toBean(requestParam, UserDO.class);
+            created.setPassword(com.hewei.hzyjy.xunzhi.user.service.PasswordHashes.hash(requestParam.getPassword()));
+            int inserted = baseMapper.insert(created);
             if (inserted < 1) {
                 throw new ClientException(USER_SAVE_ERROR);
             }
@@ -125,6 +131,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserDO> implements 
         }
 
         requestParam.setUsername(currentUsername);
+        if(StrUtil.isNotBlank(requestParam.getPassword())) {
+            if(requestParam.getPassword().length()<8 || requestParam.getPassword().length()>128)throw new ClientException("密码应为8至128字符");
+            requestParam.setPassword(com.hewei.hzyjy.xunzhi.user.service.PasswordHashes.hash(requestParam.getPassword()));
+        } else requestParam.setPassword(null);
         LambdaUpdateWrapper<UserDO> updateWrapper = Wrappers.lambdaUpdate(UserDO.class)
                 .eq(UserDO::getUsername, currentUsername);
         baseMapper.update(BeanUtil.toBean(requestParam, UserDO.class), updateWrapper);
@@ -134,15 +144,30 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserDO> implements 
     public UserLoginRespDTO login(UserLoginReqDTO requestParam) {
         LambdaQueryWrapper<UserDO> queryWrapper = Wrappers.lambdaQuery(UserDO.class)
                 .eq(UserDO::getUsername, requestParam.getUsername())
-                .eq(UserDO::getPassword, requestParam.getPassword())
                 .eq(UserDO::getDelFlag, 0);
         UserDO userDO = baseMapper.selectOne(queryWrapper);
-        if (userDO == null) {
-            throw new ClientException("user does not exist");
+        if (userDO == null || !com.hewei.hzyjy.xunzhi.user.service.PasswordHashes.matches(requestParam.getPassword(),userDO.getPassword())) {
+            throw new ClientException("用户名或密码错误");
         }
+        if(!com.hewei.hzyjy.xunzhi.user.service.PasswordHashes.encoded(userDO.getPassword())) {
+            String encoded=com.hewei.hzyjy.xunzhi.user.service.PasswordHashes.hash(requestParam.getPassword());
+            baseMapper.update(null,Wrappers.<UserDO>lambdaUpdate().eq(UserDO::getId,userDO.getId()).eq(UserDO::getPassword,userDO.getPassword()).set(UserDO::getPassword,encoded));
+            userDO.setPassword(encoded);
+        }
+        // Authentication caches only identity/profile data, never password material.
+        userDO.setPassword(null);
 
         Map<Object, Object> hasLoginMap = stringRedisTemplate.opsForHash().entries(USER_LOGIN_KEY + requestParam.getUsername());
         if (CollUtil.isNotEmpty(hasLoginMap)) {
+            hasLoginMap.forEach((key,value)->{
+                try {
+                    var cached=JSON.parseObject(value.toString());
+                    cached.remove("password");
+                    stringRedisTemplate.opsForHash().put(USER_LOGIN_KEY+requestParam.getUsername(),key,JSON.toJSONString(cached));
+                } catch(RuntimeException ignored) {
+                    stringRedisTemplate.opsForHash().put(USER_LOGIN_KEY+requestParam.getUsername(),key,"{}");
+                }
+            });
             stringRedisTemplate.expire(USER_LOGIN_KEY + requestParam.getUsername(), 30L, TimeUnit.MINUTES);
             String token = hasLoginMap.keySet().stream()
                     .findFirst()

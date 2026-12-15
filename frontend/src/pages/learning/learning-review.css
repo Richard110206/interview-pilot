@@ -1,0 +1,318 @@
+.review-eyebrow { display:block; color:#62739a; letter-spacing:.16em; font-size:11px; margin-bottom:10px; }
+.review-category-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:26px 0 32px; }
+.learning-review-page {
+  --review-status-ink: #435478;
+  --review-status-edge: #d4ddef;
+  --review-status-surface: #f5f7fc;
+  --review-status-selected: #eaf0fc;
+}
+.learning-review-page [data-tone="wrong"] {
+  --review-status-ink: #8b2944;
+  --review-status-edge: #e3aab6;
+  --review-status-surface: #fbe7ed;
+  --review-status-selected: #f8d7e2;
+}
+.learning-review-page [data-tone="weak"] {
+  --review-status-ink: #9a3d34;
+  --review-status-edge: #ecc0b5;
+  --review-status-surface: #fff0eb;
+  --review-status-selected: #ffe2db;
+}
+.learning-review-page [data-tone="mastered"] {
+  --review-status-ink: #22614a;
+  --review-status-edge: #a7d3bd;
+  --review-status-surface: #eaf7ef;
+  --review-status-selected: #d8efdf;
+}
+.learning-review-page [data-tone="favorite"] {
+  --review-status-ink: #64468b;
+  --review-status-edge: #d8c5eb;
+  --review-status-surface: #f5effb;
+  --review-status-selected: #ece2f7;
+}
+.review-category-grid > button {
+  min-width: 0;
+  min-height: 140px;
+  padding: 18px;
+  text-align: left;
+  border: 1px solid var(--review-status-edge);
+  border-radius: 16px;
+  background: var(--review-status-surface);
+  transition: background 0.18s, border-color 0.18s;
+}
+.review-category-grid > button > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--review-status-ink);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+}
+.review-category-grid > button > span svg { flex: none; }
+.review-category-grid > button > strong {
+  display: block;
+  color: var(--review-status-ink);
+  font-size: 1.875rem;
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+.review-category-grid > button > small {
+  display: block;
+  color: var(--review-status-ink);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.review-category-grid > button:hover,
+.review-category-grid > button[aria-pressed="true"] {
+  background: var(--review-status-selected);
+}
+.review-category-grid > button[aria-pressed="true"] {
+  border-color: var(--review-status-ink);
+  box-shadow: inset 0 0 0 1px var(--review-status-ink);
+}
+.review-workbench-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 18px; }
+.review-workbench-heading h2 { font-size:20px; font-weight:600; color:#2c3c62; }
+.review-workbench-heading p { margin-top:6px; font-size:12px; color:#5b6b89; }
+.review-workbench-heading>button { color:#485ab1; min-height:44px; padding:8px 12px; flex-shrink:0; }
+.learning-review-page .learning-workbench { grid-template-columns:280px minmax(0,1fr); }
+.learning-review-page .review-item-rail { padding:12px; background:#e9eef9; border:1px solid #dce4f3; border-radius:18px; }
+.review-list-search { display:block; font-size:12px; color:#526481; margin:6px 4px 14px; }
+.review-list-search input { display:block; width:100%; min-height:44px; margin-top:8px; padding:8px 10px; border:1px solid #ccd7e9; border-radius:10px; background:#fff; }
+.learning-review-page .learning-item-rail>.learning-item-list { position:static; padding:0; max-height:850px; }
+.learning-review-page .learning-item-list > button[data-tone] {
+  border-color: var(--review-status-edge);
+  border-inline-start: 3px solid var(--review-status-ink);
+  background: var(--review-status-surface);
+  margin-bottom: 8px;
+}
+.learning-review-page .learning-item-list > button[data-tone]:hover,
+.learning-review-page .learning-item-list > button[data-tone][aria-current="true"] {
+  background: var(--review-status-selected);
+}
+.learning-review-page .learning-item-list > button[data-tone][aria-current="true"] {
+  border-color: var(--review-status-ink);
+  box-shadow: inset 0 0 0 1px var(--review-status-ink);
+}
+.review-question-context > span {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #53638e;
+  background: #edf0f8;
+}
+.review-item-category,
+.review-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--review-status-ink, #435478);
+  background: var(--review-status-selected, #eaf0fc);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 650;
+}
+.review-item-category svg,
+.review-status-badge svg { flex: none; }
+.review-item-question { display:block; font-size: 1rem; line-height: 1.55; margin-top:10px; overflow-wrap:anywhere; }
+.review-item-meta { line-height: 1.25rem; display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size: 0.875rem; color:#586b8b; }
+.review-item-meta strong { color: var(--review-status-ink); }
+.review-list-empty { padding:16px 8px; font-size:13px; line-height:1.9; color:#5c6c86; }
+.review-question-context { margin-top:16px; }
+.review-question-context p { font-size:13px; line-height:1.9; margin-top:12px; padding:14px; background:#f5f7fc; border-left:3px solid #a3b0d8; border-radius:0 10px 10px 0; }
+.review-step-heading { display:flex; gap:12px; align-items:flex-start; margin:28px 0 18px; padding-top:24px; border-top:1px solid #e0e6f3; }
+.review-step-heading>span { display:grid; place-items:center; width:34px; height:34px; flex-shrink:0; border-radius:10px; color:#5261b1; background:#e9edfc; font-size:13px; }
+.review-step-heading h3 { line-height: 1.75rem; font-size: 1.125rem; font-weight:650; color:#2e4066; }
+.review-step-heading p { line-height: 1.25rem; font-size: 0.875rem; color:#5e6f8d; margin-top:4px; }
+.review-project { padding:16px; background:#f1f5fb; border:1px dashed #c6d3e9; border-radius:12px; margin-bottom:18px; }
+.review-project summary { display:flex; gap:8px; align-items:center; cursor:pointer; color:#354f7c; font-size:13px; font-weight:550; min-height:28px; }
+.review-project p { font-size:12px; line-height:1.9; color:#586c8a; margin-top:10px; }
+.review-project-input { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.review-project-input input:not([type="file"]) { flex:1 1 100%; min-width:0; min-height:44px; padding:10px; border:1px solid #cbd6e8; border-radius:9px; font-size:12px; background:#fff; }
+.review-project-input button { gap:7px; }
+.review-guide-empty { padding:20px; text-align:center; background:#f5f6fe; border:1px solid #e0e4f5; border-radius:12px; }
+.review-guide-empty p { font-size:13px; line-height:1.9; color:#526385; margin-bottom:14px; }
+.review-guide-empty button { gap:8px; }
+.review-guide-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; padding:6px; background:#edf1fa; border-radius:12px; }
+.review-guide-tabs button { line-height: 1.25rem; flex:1 1 auto; min-height:42px; font-size: 0.875rem; text-align:center; border-radius:8px; padding:8px 12px; color:#4c6083; }
+.review-guide-tabs button[aria-pressed="true"] { color:#334d95; background:#fff; box-shadow:0 2px 8px #23395e0a; }
+.review-guide-body,.review-reference { padding:20px; border:1px solid #dfe6f4; border-radius:12px; background:#fcfdff; margin-bottom:16px; font-size: 1rem; line-height: 1.65; }
+.review-guide-body h4,.review-reference h4 { line-height: 1.75rem; display:flex; align-items:center; gap:8px; font-size: 1.125rem; color:#354e80; font-weight:650; margin:20px 0 10px; }
+.review-guide-body h4:first-child,.review-reference h4:first-child { margin-top:0; }
+.review-guide-body p,.review-reference p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.review-guide-body ol { list-style:decimal; padding-left:22px; }
+.review-guide-body ul { list-style:disc; padding-left:20px; }
+.review-guide-body li { margin:7px 0; }
+.review-guide-body a { display:inline-flex; color:#465db2; margin-top:14px; text-decoration:underline; text-underline-offset:4px; }
+.review-source-badge { display:inline-block; padding:3px 9px; border-radius:7px; background:#e7edf9; color:#45618c; font-size:11px; margin-bottom:12px; }
+.review-guide-sources { display:flex; gap:7px; flex-wrap:wrap; }
+.review-guide-sources button { padding:7px 9px; border:1px solid #d9e1ef; border-radius:8px; color:#50658d; font-size:11px; overflow-wrap:anywhere; }
+.review-coach-error { margin:14px 0; font-size:13px; color:#a33d53; }
+.review-chat>ol { list-style:none; margin:0 0 20px; max-height:500px; overflow-y:auto; }
+.review-chat li { padding:15px 18px; background:#f0f4fc; border-radius:12px; margin-bottom:12px; font-size:13px; line-height:1.9; }
+.review-chat li[data-role="user"] { margin-left:28px; background:#e9ecff; }
+.review-chat strong { color:#4b5c96; font-size:11px; }
+.review-chat p { white-space:pre-wrap; }
+.review-chat label { font-size:13px; color:#415474; display:block; margin-bottom:10px; }
+.review-chat form button { margin-top:10px; gap:7px; }
+.review-diagram { padding:18px; border:1px solid #dce5f3; border-radius:12px; background:#f9fbff; overflow:auto; }
+.review-diagram figcaption { font-size:14px; color:#3a527c; margin-bottom:12px; }
+.review-diagram-canvas svg { display:block; width:100%; min-width:420px; color:#8596bd; }
+.review-diagram rect { fill:#edf2ff; stroke:#b8c9eb; }
+.review-diagram text { fill:#506482; font-size:13px; }
+.review-diagram text.review-diagram-node-label { fill:#344e7b; font-size:16px; }
+.review-diagram details { font-size:12px; color:#506482; margin-top:14px; }
+.review-comparison>summary { display:flex; gap:16px; cursor:pointer; align-items:center; min-height:44px; }
+.review-comparison>summary>span { font-size:12px; color:#60718d; }
+.review-comparison[open]>summary { margin-bottom:18px; }
+.learning-review-page button:focus-visible,.learning-review-page input:focus-visible,.learning-review-page summary:focus-visible { outline:3px solid #8e9dd2; outline-offset:3px; }
+@media(max-width:1100px) { .review-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .learning-review-page .learning-workbench { grid-template-columns:230px minmax(0,1fr); gap:16px; } }
+@media(max-width:850px) { .learning-review-page .learning-workbench { grid-template-columns:1fr; } .learning-review-page .learning-item-rail>.learning-item-list { max-height:250px; } }
+@media(max-width:600px) { .review-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:20px; } .review-category-grid>button { padding:14px; min-height:125px; } .review-category-grid>button>strong { font-size:26px; } .review-workbench-heading { align-items:flex-start; } .review-workbench-heading p { line-height:1.8; } .review-guide-body,.review-reference { padding:16px; } .review-comparison>summary { align-items:flex-start; flex-direction:column; gap:6px; } }
+
+/* Each stage has its own surface, heading and icon, so color is supplementary. */
+.learning-review-page .practice-workspace { padding: 26px; background: #fff; box-shadow: 0 5px 24px #27385606; }
+.review-question-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.review-latest-score { color: #64748b; font-size: 12px; }
+.review-latest-score strong { color: #334155; font-size: 18px; font-variant-numeric: tabular-nums; margin-left: 3px; }
+.review-question-toolbar > button { margin-left: auto; }
+.practice-workspace #practice-question-heading { margin: 18px 0 24px; font-size: 1.25rem; line-height: 1.75rem; color: #243450; }
+.review-block, .review-previous-block, .practice-workspace > .review-coach { min-width: 0; margin-top: 20px; padding: 22px; border: 1px solid; border-radius: 14px; }
+.review-previous-block { background: #fff7e9; border-color: #ead3aa; padding: 0; overflow: hidden; }
+.review-previous-block > summary { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 16px 20px; cursor: pointer; list-style: none; color: #735322; }
+.review-previous-block > summary::-webkit-details-marker { display: none; }
+.review-previous-block summary strong { display: block; font-size: 14px; font-weight: 600; }
+.review-previous-block summary small { display: block; margin-top: 5px; font-size: 12px; color: #7a633f; line-height: 1.6; }
+.review-block-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9px; background: #fff9; }
+.review-previous-block .review-block-icon { background: #f7e8cb; }
+.review-disclosure-arrow { margin-left: auto; flex-shrink: 0; }
+.review-previous-block[open] .review-disclosure-arrow { transform: rotate(180deg); }
+.review-previous-content { display: grid; gap: 12px; padding: 0 18px 18px; }
+.review-previous-content > section { padding: 16px; border-radius: 10px; background: #fffdfa; border: 1px solid #ebdfc9; min-width: 0; }
+.review-previous-content h3 { color: #7b5926; font-size: 12px; font-weight: 650; margin-bottom: 10px; }
+.review-previous-content .review-previous-answer p { white-space: pre-wrap; font-size: 1rem; line-height: 1.65; color: #334155; }
+.review-previous-feedback .math-markdown { font-size: 1rem; line-height: 1.65; color: #465166; }
+.practice-workspace > .review-coach { background: #f4f1ff; border-color: #d6cbef; }
+.practice-workspace > .review-coach > .review-step-heading, .review-practice-block > .review-step-heading { margin: 0 0 18px; padding: 0; border: 0; }
+.practice-workspace > .review-coach > .review-step-heading > span { background: #e6def9; color: #685190; }
+.practice-workspace > .review-coach > .review-step-heading h3 { color: #56417d; }
+.review-coach .review-project { background: #ffffff80; border-color: #cfc4e7; }
+.review-coach .review-guide-empty { background: #fff; border-color: #ddd3f0; }
+.review-coach .review-guide-tabs { background: #e9e2f7; }
+.review-coach .review-guide-body, .review-coach .review-reference { background: #fff; border-color: #dfd7ed; }
+.review-practice-block { background: #eef8f4; border-color: #bddbcf; }
+.review-practice-block .review-step-heading > span { background: #d8eee4; color: #2e6a55; }
+.review-practice-block .review-step-heading h3 { color: #2e604e; }
+.review-practice-block .review-step-heading p { color: #506c61; }
+.review-practice-block textarea { background: #fff; border-color: #bed4c9; font-size: 1rem; line-height: 1.65; }
+.review-practice-block .practice-result {
+  background: var(--review-status-surface, #f5f7fc);
+  border: 1px solid var(--review-status-edge, #d4ddef);
+  padding: 18px;
+}
+.review-practice-block .practice-result > h3 { color: var(--review-status-ink, #435478); margin-bottom: 12px; }
+.review-support-grid { display: grid; gap: 18px; margin-top: 20px; }
+.review-support-grid > .review-block { margin-top: 0; }
+.review-block-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.review-block-heading > div { min-width: 0; }
+.review-block-heading h3 { font-size: 15px; font-weight: 650; line-height: 1.7; }
+.review-block-heading p { margin-top: 4px; font-size: 12px; line-height: 1.7; }
+.review-section-count { margin-left: auto; flex-shrink: 0; font-size: 11px; border: 1px solid #ffffffb3; border-radius: 6px; padding: 4px 7px; background: #fff9; }
+.review-sources-block { background: #edf5ff; border-color: #c6daef; color: #375d83; }
+.review-sources-block .review-block-icon { background: #dceafb; }
+.review-sources-block .review-block-heading p { color: #526e8c; }
+.review-source-list { display: grid; gap: 10px; }
+.practice-workspace .review-source-card { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 14px; border: 1px solid #d0dfef; border-radius: 10px; background: #fff; color: #426385; }
+.review-source-card > svg { margin-top: 3px; flex-shrink: 0; }
+.review-source-card > svg:last-child { align-self: center; margin-left: auto; }
+.review-source-card > span { min-width: 0; }
+.review-source-card strong { display: block; color: #335b84; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.review-source-card > span > span { display: block; margin-top: 5px; font-size: 13px; line-height: 1.8; color: #52647b; overflow-wrap: anywhere; }
+.review-source-card small { display: inline-block; margin-top: 7px; padding: 2px 7px; border-radius: 5px; background: #edf4fc; color: #44678d; font-size: 11px; }
+.review-source-card:hover { border-color: #91b3d9; }
+.review-history-block { background: #f3f5f8; border-color: #d7dee8; color: #475569; }
+.review-history-block .review-block-icon { background: #e2e8f0; }
+.review-history-block .review-block-heading p { color: #5d6c80; }
+.review-history-empty { display: grid; justify-items: center; gap: 10px; padding: 26px 18px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #ffffffb3; text-align: center; }
+.review-history-empty > svg { color: #71829a; }
+.review-history-empty strong { color: #475569; font-size: 13px; font-weight: 550; }
+.review-history-empty p, .review-support-empty { max-width: 360px; color: #5b6b80; font-size: 12px; line-height: 1.85; }
+.review-attempt-list { display: grid; gap: 10px; }
+.review-attempt-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid #dce3ec; border-radius: 9px; background: #fff; }
+.review-attempt-row time { color: #586980; font-size: 12px; }
+.review-attempt-row strong { color: #3d5382; font-size: 13px; flex-shrink: 0; }
+@media(max-width:600px) {
+  .learning-review-page .practice-workspace { padding: 18px 14px; }
+  .review-block, .practice-workspace > .review-coach { padding: 17px 14px; }
+  .review-previous-block > summary { padding: 16px 14px; }
+  .review-previous-content { padding: 0 12px 12px; }
+  .review-previous-content > section { padding: 13px; }
+  .review-block-heading { gap: 9px; }
+  .review-block-icon { width: 32px; height: 32px; }
+  .review-latest-score { font-size: 11px; }
+}
+
+.review-guide-body .review-answer-steps {
+  display: grid;
+  gap: 7px;
+  padding-inline-start: 24px;
+  margin-bottom: 16px;
+}
+.review-answer-steps > li {
+  padding-inline-start: 6px;
+  margin: 0;
+}
+.review-answer-steps > li::marker {
+  color: #39468d;
+  font-weight: 700;
+}
+.review-guide-body .math-markdown strong,
+.review-reference .math-markdown strong {
+  color: #242d4d;
+  font-weight: 700;
+}
+
+.review-guide-body .math-markdown,
+.review-reference .math-markdown,
+.review-chat .math-markdown {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+@media (max-width: 850px) {
+  .learning-review-page .learning-item-list > button[data-tone] .review-item-question {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+}
+
+.review-keywords ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.review-keywords li {
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eef1fb;
+  color: #293962;
+  font-size: 0.875rem;
+}
+.review-diagram-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 650;
+}
+.review-diagram-heading button { gap: 6px; white-space: nowrap; }
+.review-diagram-canvas { overflow-x: auto; }
+.review-diagram-canvas > svg { max-width: 620px; margin-inline: auto; }

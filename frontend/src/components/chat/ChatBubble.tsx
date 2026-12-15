@@ -32,6 +32,7 @@ export default function ChatBubble({
   role,
   content,
   reasoning,
+  assistantAvatarSrc,
   status,
   variant,
   tts,
@@ -51,6 +52,9 @@ export default function ChatBubble({
   const isSystem = !isUser && messageVariant === CHAT_MESSAGE_VARIANT.system;
   const isProgress =
     !isUser && messageVariant === CHAT_MESSAGE_VARIANT.progress;
+  const showAssistantAvatar = Boolean(
+    assistantAvatarSrc && content && !isUser && !isSystem && !isProgress && !isFeedback,
+  );
   const hasReasoning = !isUser && Boolean(reasoning);
   const shouldRenderMessage = isProgress || Boolean(content) || !reasoning;
   const shouldRenderTtsControl =
@@ -61,9 +65,13 @@ export default function ChatBubble({
       className={cn(
         "group flex w-full gap-4",
         isUser ? "justify-end" : "justify-start",
+        showAssistantAvatar && "room-text-interviewer-message",
       )}
     >
-      <div className="flex flex-col max-w-[80%] gap-2">
+      {showAssistantAvatar && (
+        <img className="room-interviewer-avatar" src={assistantAvatarSrc} alt="" width={64} height={64} />
+      )}
+      <div className={cn("flex flex-col max-w-[80%] gap-2", showAssistantAvatar && "min-w-0")}>
         {hasReasoning && reasoning ? (
           <ChatReasoningPanel
             reasoning={reasoning}
@@ -120,6 +128,7 @@ export default function ChatBubble({
                   isFollowUp &&
                     "border-transparent bg-secondary/60 text-foreground",
                   isSystem && "bg-muted text-foreground/85",
+                  showAssistantAvatar && "room-interviewer-bubble",
                 )}
               >
                 {isFeedback ? (

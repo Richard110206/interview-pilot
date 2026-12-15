@@ -37,6 +37,8 @@
     <langchain4j.version>1.14.1</langchain4j.version>
     <!-- 社区模块（dashscope/redis 集成）与核心版本线不同步，各自带 beta 后缀 -->
     <langchain4j-community.version>1.14.1-beta24</langchain4j-community.version>
+    <!-- 知识图谱存储：与 compose 中 neo4j:5.26-community 同大版本线 -->
+    <neo4j-driver.version>5.26.0</neo4j-driver.version>
   </properties>
 
   <dependencyManagement>
@@ -57,6 +59,11 @@
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-redis</artifactId>
         <version>${langchain4j-community.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.neo4j.driver</groupId>
+        <artifactId>neo4j-java-driver</artifactId>
+        <version>${neo4j-driver.version}</version>
       </dependency>
       <!-- JDK 26 测试需要新版 byte-buddy（Mockito inline mock），覆盖 Spring Boot BOM 的旧版本 -->
       <dependency>
